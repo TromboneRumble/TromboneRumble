@@ -84,5 +84,5 @@ void UTromboneUISubsystem::AttachRootUI(APlayerController* PlayerController)
 	// Level travel tears the old Slate tree down. Point the widget at the new controller and add it back
 	RootUI->RemoveFromParent();
 	RootUI->SetPlayerContext(FLocalPlayerContext(PlayerController));
-	RootUI->AddToPlayerScreen(RootUIZOrder);
+	RootUI->AddToViewport(RootUIZOrder);
 }
