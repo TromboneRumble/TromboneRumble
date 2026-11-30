@@ -38,34 +38,27 @@ UWidget* UTwoButtonPopup::GetDefaultFocusWidget() const
 	return Super::GetDefaultFocusWidget();
 }
 
-void UTwoButtonPopup::Register()
+void UTwoButtonPopup::NativeOnInitialized()
 {
-	Super::Register();
-	
+	Super::NativeOnInitialized();
+
 	if (Button_Left)
 	{
-		Button_Left->OnClicked().RemoveAll(this);
 		Button_Left->OnClicked().AddUObject(this, &ThisClass::HandleLeftButtonClicked);
 	}
 	if (Button_Right)
 	{
-		Button_Right->OnClicked().RemoveAll(this);
 		Button_Right->OnClicked().AddUObject(this, &ThisClass::HandleRightButtonClicked);
 	}
 }
 
-void UTwoButtonPopup::Unregister()
+void UTwoButtonPopup::NativeDestruct()
 {
-	Super::Unregister();
-	
-	if (Button_Left)
-	{
-		Button_Left->OnClicked().RemoveAll(this);
-	}
-	if (Button_Right)
-	{
-		Button_Right->OnClicked().RemoveAll(this);
-	}
+	// The stack reuses this instance. A show without Init must not keep the last caller's text and callbacks.
+	// Cleared here rather than on deactivation, since a callback may cover this popup with another one
+	Init(FTwoButtonPopupParams());
+
+	Super::NativeDestruct();
 }
 
 void UTwoButtonPopup::HandleLeftButtonClicked()

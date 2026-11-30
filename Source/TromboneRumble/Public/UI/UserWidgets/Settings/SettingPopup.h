@@ -20,22 +20,25 @@ class TROMBONERUMBLE_API USettingPopup : public UPopupBase
 	
 public:
 
-	// ~ Begin UPopupWidget Interface
+	//~ Begin UPopupBase Interface
 	virtual void ClosePopup(const bool bCloseImmediately = false) override;
-	// ~ End UPopupWidget Interface
-	
+	//~ End UPopupBase Interface
+
 protected:
-	
-	// ~ Begin UPopupWidget Interface
-	virtual void Register() override;
-	virtual void Unregister() override;
+
+	//~ Begin UPopupBase Interface
 	virtual UWidget* GetDefaultFocusWidget() const override;
-	// ~ End UPopupWidget Interface
-	
-	// ~ Begin UCommonActivatableWidget Interface
+	//~ End UPopupBase Interface
+
+	//~ Begin UUserWidget Interface
+	virtual void NativeOnInitialized() override;
 	virtual void NativeConstruct() override;
-	virtual bool NativeOnHandleBackAction() override;
-	// ~ End UCommonActivatableWidget Interface
+	//~ End UUserWidget Interface
+
+	//~ Begin UCommonActivatableWidget Interface
+	virtual void NativeOnActivated() override;
+	virtual void NativeOnDeactivated() override;
+	//~ End UCommonActivatableWidget Interface
 	
 protected:
 	

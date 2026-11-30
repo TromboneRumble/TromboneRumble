@@ -18,17 +18,16 @@ class TROMBONERUMBLE_API UEscapePopup : public UPopupBase
 	
 protected:
 	
-	// ~ Begin UPopupWidgetBase Interface
-	virtual void Register() override;
-	virtual void Unregister() override;
+	//~ Begin UUserWidget Interface
+	virtual void NativeOnInitialized() override;
+	virtual void NativeConstruct() override;
+	//~ End UUserWidget Interface
+
+	//~ Begin UPopupBase Interface
 	virtual UWidget* GetDefaultFocusWidget() const override;
-	// ~ End UPopupWidgetBase Interface
+	//~ End UPopupBase Interface
 
-	// ~ Begin UCommonActivatableWidget Interface
-	virtual void NativeOnActivated() override;
-	// ~ End UCommonActivatableWidget Interface
-
-	// ~ Begin Widgets
+	//~ Begin Widgets
 	UPROPERTY(EditAnywhere, Category = "UI|Text")
 	FText ConfirmTitle;
 
@@ -58,7 +57,7 @@ protected:
 
 	UPROPERTY(meta = (BindWidget, OptionalWidget = true))
 	TObjectPtr<UCommonButtonBaseExtension> Button_Teleport;
-	// ~ End Widgets
+	//~ End Widgets
 
 private:
 
@@ -72,11 +71,4 @@ private:
 	void HandleTeleportButtonClicked();
 
 	void RequestTeleportToResetPoint();
-
-private:
-
-	/**
-	 * 비상탈출 확인 직후, 다음 활성화 시점에 스스로 닫기 위한 예약 플래그.
-	 */
-	bool bCloseOnNextActivation = false;
 };

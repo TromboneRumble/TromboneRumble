@@ -17,57 +17,33 @@ UWidget* UEscapePopup::GetDefaultFocusWidget() const
 	return Super::GetDefaultFocusWidget();
 }
 
-void UEscapePopup::Register()
+void UEscapePopup::NativeOnInitialized()
 {
-	Super::Register();
+	Super::NativeOnInitialized();
 
 	if (Button_Option)
 	{
-		Button_Option->OnClicked().RemoveAll(this);
 		Button_Option->OnClicked().AddUObject(this, &ThisClass::HandleOptionButtonClicked);
 	}
 	if (Button_Disconnect)
 	{
-		Button_Disconnect->OnClicked().RemoveAll(this);
 		Button_Disconnect->OnClicked().AddUObject(this, &ThisClass::HandleDisconnectButtonClicked);
 	}
 	if (Button_Teleport)
 	{
-		Button_Teleport->OnClicked().RemoveAll(this);
 		Button_Teleport->OnClicked().AddUObject(this, &ThisClass::HandleTeleportButtonClicked);
-		
-		const bool bHasResetCollider = (AResetCollider::FindInLevel(this) != nullptr);
-		Button_Teleport->SetVisibility(bHasResetCollider ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	}
 }
 
-void UEscapePopup::NativeOnActivated()
+void UEscapePopup::NativeConstruct()
 {
-	Super::NativeOnActivated();
+	Super::NativeConstruct();
 
-	// 확인 팝업이 닫히면서 되살아난 경우, 곧바로 자신도 닫아 게임 화면으로 돌아간다
-	if (bCloseOnNextActivation)
-	{
-		bCloseOnNextActivation = false;
-		ClosePopup(true);
-	}
-}
-
-void UEscapePopup::Unregister()
-{
-	Super::Unregister();
-
-	if (Button_Option)
-	{
-		Button_Option->OnClicked().RemoveAll(this);
-	}
-	if (Button_Disconnect)
-	{
-		Button_Disconnect->OnClicked().RemoveAll(this);
-	}
+	// Checked on every open, since the level can change while the instance lives in the stack's pool
 	if (Button_Teleport)
 	{
-		Button_Teleport->OnClicked().RemoveAll(this);
+		const bool bHasResetCollider = (AResetCollider::FindInLevel(this) != nullptr);
+		Button_Teleport->SetVisibility(bHasResetCollider ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	}
 }
 
@@ -148,13 +124,6 @@ void UEscapePopup::RequestTeleportToResetPoint()
 		}
 	}
 
-	// 비상탈출 후 게임 화면으로 복귀.
-	if (IsActivated())
-	{
-		ClosePopup(true);
-	}
-	else
-	{
-		bCloseOnNextActivation = true;
-	}
+	// 비상탈출 후 게임 화면으로 복귀. 확인 팝업과 ESC를 한 번의 전환으로 함께 닫는다
+	UTromboneStatics::CloseAllPopups(this);
 }

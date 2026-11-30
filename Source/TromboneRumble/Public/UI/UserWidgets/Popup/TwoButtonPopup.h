@@ -37,13 +37,16 @@ public:
 	
 protected:
 	
-	// ~ Begin UPopupWidgetBase Interface
-	virtual void Register() override;
-	virtual void Unregister() override;
-	virtual UWidget* GetDefaultFocusWidget() const override;
-	// ~ End UPopupWidgetBase Interface
+	//~ Begin UUserWidget Interface
+	virtual void NativeOnInitialized() override;
+	virtual void NativeDestruct() override;
+	//~ End UUserWidget Interface
 
-	// ~ Begin UI
+	//~ Begin UPopupBase Interface
+	virtual UWidget* GetDefaultFocusWidget() const override;
+	//~ End UPopupBase Interface
+
+	//~ Begin UI
 	UPROPERTY(meta = (BindWidget, OptionalWidget = true))
 	TObjectPtr<UCommonTextBlock> Text_Title;
 		
@@ -55,7 +58,7 @@ protected:
 	
 	UPROPERTY(meta = (BindWidget, OptionalWidget = true))
 	TObjectPtr<UCommonButtonBaseExtension> Button_Right;
-	// ~ End UI
+	//~ End UI
 	
 private:
 	

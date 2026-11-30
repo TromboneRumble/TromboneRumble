@@ -19,17 +19,21 @@ protected:
 
 	//~ Begin UUserWidget Interface
 	virtual void NativeOnInitialized() override;
+	virtual void NativeConstruct() override;
 	//~ End UUserWidget Interface
 
+	//~ Begin UCommonActivatableWidget Interface
+	virtual void NativeOnActivated() override;
+	virtual void NativeOnDeactivated() override;
+	//~ End UCommonActivatableWidget Interface
+
 	//~ Begin UPopupBase Interface
-	virtual void Register() override;
-	virtual void Unregister() override;
 	virtual UWidget* GetDefaultFocusWidget() const override;
 	//~ End UPopupBase Interface
 
 protected:
 
-	// ~ Begin UI
+	//~ Begin UI
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UCommonButtonBase> CB_CreateSession;
 
@@ -48,16 +52,16 @@ protected:
 	/** Shown only while a gamepad is in use. Tells the player to type the code with the keyboard. */
 	UPROPERTY(meta = (BindWidget, OptionalWidget = true))
 	TObjectPtr<UCommonTextBlock> Text_GamepadHint;
-	// ~ End UI
+	//~ End UI
 
 private:
 
-	// ~ Begin Button Callbacks
+	//~ Begin Button Callbacks
 	void HandleCreateSessionClicked();
 	void HandleQuickJoinClicked();
 	void HandleJoinCodeClicked();
 	void HandleJoinClicked();
-	// ~ End Button Callbacks
+	//~ End Button Callbacks
 
 	/** Shows the keyboard hint while a gamepad is in use. Windows has no on-screen keyboard. */
 	void HandleInputMethodChanged(ECommonInputType NewInputType);

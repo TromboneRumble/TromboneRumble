@@ -45,16 +45,27 @@ void UPopupBase::NativeOnInitialized()
 		Root->SetNavigationRuleBase(EUINavigation::Left, EUINavigationRule::Stop);
 		Root->SetNavigationRuleBase(EUINavigation::Right, EUINavigationRule::Stop);
 	}
+
+	if (Button_Close)
+	{
+		Button_Close->OnClicked().AddUObject(this, &ThisClass::ClosePopup, false);
+	}
+
+	if (Button_Dim)
+	{
+		Button_Dim->SetIsEnabled(bCloseDim);
+		Button_Dim->OnClicked().AddUObject(this, &ThisClass::ClosePopup, false);
+	}
 }
 
-void UPopupBase::NativeOnActivated()
+void UPopupBase::NativeConstruct()
 {
-	Super::NativeOnActivated();
-	
+	Super::NativeConstruct();
+
+	// Open effects go here, not in NativeOnActivated, which runs again each time a popup above this one closes
 	bIsClosing = false;
-	Register();
 	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-	
+
 	if (bPlayAnimation && FadeIn)
 	{
 		PlayAnimation(FadeIn);
@@ -66,17 +77,15 @@ void UPopupBase::NativeOnActivated()
 	}
 }
 
-void UPopupBase::NativeOnDeactivated()
+void UPopupBase::NativeOnActivated()
 {
-	if (bPlaySound && CloseSound)
+	Super::NativeOnActivated();
+
+	// ClosePopup ran while another popup covered this one, so its deactivation was a no-op. Finish the close now
+	if (bIsClosing)
 	{
-		UAkGameplayStatics::PostEvent(CloseSound, nullptr, 0, FOnAkPostEventCallback());
+		DeactivateWidget();
 	}
-	
-	bIsClosing = false;
-	Unregister();
-	
-	Super::NativeOnDeactivated();
 }
 
 void UPopupBase::OnAnimationFinished_Implementation(const UWidgetAnimation* Animation)
@@ -105,58 +114,26 @@ bool UPopupBase::NativeOnHandleBackAction()
 	return true;
 }
 
-void UPopupBase::Refresh()
-{
-	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-}
-
 void UPopupBase::ClosePopup(const bool bCloseImmediately)
 {
 	if (bIsClosing) return;
-	
+
 	bIsClosing = true;
 	OnPopupClosedEvent.Broadcast();
-	
+
+	if (bPlaySound && CloseSound)
+	{
+		UAkGameplayStatics::PostEvent(CloseSound, nullptr, 0, FOnAkPostEventCallback());
+	}
+
 	SetVisibility(ESlateVisibility::HitTestInvisible);
 
-	if (bCloseImmediately || !FadeIn)
+	if (bCloseImmediately || !bPlayAnimation || !FadeIn)
 	{
 		DeactivateWidget();
 	}
 	else
 	{
 		PlayAnimationReverse(FadeIn);
-	}
-}
-
-void UPopupBase::Register()
-{
-	if (Button_Close)
-	{
-		Button_Close->OnClicked().RemoveAll(this);
-		Button_Close->OnClicked().AddUObject(this, &ThisClass::ClosePopup, false);
-	}
-	
-	if (Button_Dim)
-	{
-		Button_Dim->SetIsEnabled(bCloseDim);
-		if (bCloseDim)
-		{
-			Button_Dim->OnClicked().RemoveAll(this);
-			Button_Dim->OnClicked().AddUObject(this, &ThisClass::ClosePopup, false);
-		}
-	}
-}
-
-void UPopupBase::Unregister()
-{
-	if (Button_Close)
-	{
-		Button_Close->OnClicked().RemoveAll(this);
-	}
-	
-	if (Button_Dim)
-	{
-		Button_Dim->OnClicked().RemoveAll(this);
 	}
 }

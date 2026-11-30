@@ -20,7 +20,7 @@ public:
 	/** Default constructor. */
 	UPopupBase();
 	
-	// ~ Begin Popup Options
+	//~ Begin Popup Options
 	
 	/** If true, the popup can be closed by back action (esc). */
 	UPROPERTY(EditAnywhere, Category = "Options")
@@ -46,14 +46,17 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Options", meta = (EditCondition = "bPlaySound"))
 	TObjectPtr<UAkAudioEvent> CloseSound;
 	
-	// ~ End Popup Options
+	//~ End Popup Options
 	
 public:
-	
-	/** Refreshes the popup. */
-	virtual void Refresh();
-	
-	/** Closes the popup. If bCloseImmediately is true, the popup will be closed immediately without playing the close animation. */
+
+	/**
+	 * The one way to close the popup. Plays the close sound, then the close animation, then deactivates.
+	 * Override only to check something before closing.
+	 * To close every popup at once without these effects, use UTromboneStatics::CloseAllPopups.
+	 *
+	 * @param bCloseImmediately Skip the close animation and deactivate now.
+	 */
 	virtual void ClosePopup(const bool bCloseImmediately = false);
 	
 public:
@@ -65,12 +68,6 @@ public:
 	const FOnPopupAction& OnPopupClosed() { return OnPopupClosedEvent; }
 	
 protected:
-
-	/** Registers the widget events. e.g. button click events. */
-	virtual void Register();
-
-	/** Unregisters the widget events. e.g. button click events. */
-	virtual void Unregister();
 
 	/** @return The widget that should receive focus when this popup is activated. Defaults to the close button. */
 	virtual UWidget* GetDefaultFocusWidget() const;
@@ -92,20 +89,25 @@ private:
 	bool bIsClosing = false;
 	
 protected:
-	
-	// ~ Begin UUserWidget Interface
+
+	// Subclasses override the engine lifecycle directly and call Super.
+	// NativeOnInitialized: child widget events. NativeConstruct: setup for each open.
+	// NativeOnActivated / NativeOnDeactivated: only what is needed while on top of the stack,
+	// since both run again when the popup is covered and uncovered.
+
+	//~ Begin UUserWidget Interface
 	virtual void NativeOnInitialized() override;
-	// ~ End UUserWidget Interface
-	
-	// ~ Begin UCommonActivatableWidget Interface
+	virtual void NativeConstruct() override;
+	//~ End UUserWidget Interface
+
+	//~ Begin UCommonActivatableWidget Interface
 	virtual void NativeOnActivated() override;
-	virtual void NativeOnDeactivated() override;
 	virtual void OnAnimationFinished_Implementation(const UWidgetAnimation* Animation) override;
 	virtual bool NativeOnHandleBackAction() override;
 	virtual UWidget* NativeGetDesiredFocusTarget() const override;
-	// ~ End UCommonActivatableWidget Interface
+	//~ End UCommonActivatableWidget Interface
 	
-	// ~ Begin Widgets
+	//~ Begin Widgets
 	UPROPERTY(meta = (BindWidget, OptionalWidget = true))
 	TObjectPtr<UCommonButtonBase> Button_Dim;
 
@@ -114,6 +116,6 @@ protected:
 	
 	UPROPERTY(Transient, meta = (BindWidgetAnimOptional))
 	TObjectPtr<UWidgetAnimation> FadeIn;
-	// ~ End Widgets
+	//~ End Widgets
 	
 };

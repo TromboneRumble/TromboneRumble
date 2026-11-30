@@ -39,71 +39,54 @@ void UPlayModePopup::NativeOnInitialized()
 		CB_Join->SetNavigationRuleExplicit(EUINavigation::Up, CB_JoinCode);
 		CB_Join->SetNavigationRuleExplicit(EUINavigation::Down, Button_Close);
 	}
+
+	if (CB_CreateSession)
+	{
+		CB_CreateSession->OnClicked().AddUObject(this, &ThisClass::HandleCreateSessionClicked);
+	}
+	if (CB_QuickJoin)
+	{
+		CB_QuickJoin->OnClicked().AddUObject(this, &ThisClass::HandleQuickJoinClicked);
+	}
+	if (CB_JoinCode)
+	{
+		CB_JoinCode->OnClicked().AddUObject(this, &ThisClass::HandleJoinCodeClicked);
+	}
+	if (CB_Join)
+	{
+		CB_Join->OnClicked().AddUObject(this, &ThisClass::HandleJoinClicked);
+	}
 }
 
-void UPlayModePopup::Register()
+void UPlayModePopup::NativeConstruct()
 {
-	Super::Register();
+	Super::NativeConstruct();
 
 	if (ET_Code)
 	{
 		ET_Code->SetText(FText::GetEmpty());
 	}
+}
 
-	if (CB_CreateSession)
-	{
-		CB_CreateSession->OnClicked().RemoveAll(this);
-		CB_CreateSession->OnClicked().AddUObject(this, &ThisClass::HandleCreateSessionClicked);
-	}
-	if (CB_QuickJoin)
-	{
-		CB_QuickJoin->OnClicked().RemoveAll(this);
-		CB_QuickJoin->OnClicked().AddUObject(this, &ThisClass::HandleQuickJoinClicked);
-	}
-	if (CB_JoinCode)
-	{
-		CB_JoinCode->OnClicked().RemoveAll(this);
-		CB_JoinCode->OnClicked().AddUObject(this, &ThisClass::HandleJoinCodeClicked);
-	}
-	if (CB_Join)
-	{
-		CB_Join->OnClicked().RemoveAll(this);
-		CB_Join->OnClicked().AddUObject(this, &ThisClass::HandleJoinClicked);
-	}
+void UPlayModePopup::NativeOnActivated()
+{
+	Super::NativeOnActivated();
 
 	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
 	{
-		InputSubsystem->OnInputMethodChangedNative.RemoveAll(this);
 		InputSubsystem->OnInputMethodChangedNative.AddUObject(this, &ThisClass::HandleInputMethodChanged);
 		HandleInputMethodChanged(InputSubsystem->GetCurrentInputType());
 	}
 }
 
-void UPlayModePopup::Unregister()
+void UPlayModePopup::NativeOnDeactivated()
 {
-	Super::Unregister();
-
-	if (CB_CreateSession)
-	{
-		CB_CreateSession->OnClicked().RemoveAll(this);
-	}
-	if (CB_QuickJoin)
-	{
-		CB_QuickJoin->OnClicked().RemoveAll(this);
-	}
-	if (CB_JoinCode)
-	{
-		CB_JoinCode->OnClicked().RemoveAll(this);
-	}
-	if (CB_Join)
-	{
-		CB_Join->OnClicked().RemoveAll(this);
-	}
-
 	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
 	{
 		InputSubsystem->OnInputMethodChangedNative.RemoveAll(this);
 	}
+
+	Super::NativeOnDeactivated();
 }
 
 UWidget* UPlayModePopup::GetDefaultFocusWidget() const

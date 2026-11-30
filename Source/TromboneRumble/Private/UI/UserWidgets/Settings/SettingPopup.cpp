@@ -79,9 +79,26 @@ void USettingPopup::OnClickReset()
 	}
 }
 
-void USettingPopup::Register()
+void USettingPopup::NativeOnInitialized()
 {
-	Super::Register();
+	Super::NativeOnInitialized();
+	
+	if (Button_Apply)
+	{
+		Button_Apply->OnClicked().AddUObject(this, &USettingPopup::OnClickApply);
+	}
+	
+	if (Button_Reset)
+	{
+		Button_Reset->OnClicked().AddUObject(this, &USettingPopup::OnClickReset);
+	}
+	
+	OptionPanels = { Widget_AudioOptions, Widget_VideoOptions, Widget_LanguageOptions, Widget_GameplayOptions };
+}
+
+void USettingPopup::NativeOnActivated()
+{
+	Super::NativeOnActivated();
 	
 	// Tab clicks reach HandleTabSelected through the button group. LB / RB take the same path
 	if (!PrevTabActionRow.IsNull())
@@ -98,26 +115,10 @@ void USettingPopup::Register()
 			if (CategoryButtonGroup) CategoryButtonGroup->SelectNextButton();
 		})));
 	}
-	
-	if (Button_Apply)
-	{
-		Button_Apply->OnClicked().RemoveAll(this);
-		Button_Apply->OnClicked().AddUObject(this, &USettingPopup::OnClickApply);
-	}
-	
-	if (Button_Reset)
-	{
-		Button_Reset->OnClicked().RemoveAll(this);
-		Button_Reset->OnClicked().AddUObject(this, &USettingPopup::OnClickReset);
-	}
-	
-	OptionPanels = { Widget_AudioOptions, Widget_VideoOptions, Widget_LanguageOptions, Widget_GameplayOptions };
 }
 
-void USettingPopup::Unregister()
+void USettingPopup::NativeOnDeactivated()
 {
-	Super::Unregister();
-	
 	if (PrevTabActionHandle.IsValid())
 	{
 		PrevTabActionHandle.Unregister();
@@ -126,14 +127,8 @@ void USettingPopup::Unregister()
 	{
 		NextTabActionHandle.Unregister();
 	}
-	if (Button_Apply)
-	{
-		Button_Apply->OnClicked().RemoveAll(this);
-	}
-	if (Button_Reset)
-	{
-		Button_Reset->OnClicked().RemoveAll(this);
-	}
+	
+	Super::NativeOnDeactivated();
 }
 
 void USettingPopup::NativeConstruct()
@@ -188,18 +183,6 @@ void USettingPopup::ClosePopup(const bool bCloseImmediately)
 	}
 	
 	Super::ClosePopup(bCloseImmediately);
-}
-
-bool USettingPopup::NativeOnHandleBackAction()
-{
-	if (IsAnyPanelDirty() && GetWorld())
-	{
-		Super::ClosePopup(true);
-		ShowUnsavedChangesPopup();
-		return true;
-	}
-	
-	return Super::NativeOnHandleBackAction();
 }
 
 bool USettingPopup::IsAnyPanelDirty() const
