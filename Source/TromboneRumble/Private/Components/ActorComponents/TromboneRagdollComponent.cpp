@@ -475,8 +475,9 @@ void UTromboneRagdollComponent::FollowServerPelvis(const float DeltaTime)
 	float PacketAge = 0.0f;
 	if (World && ServerRagdollState.Timestamp > 0.0f && IsSyncFeatureEnabled(ERagdollSyncFeature::Extrapolation)) // measurement switch
 	{		
-		/** 클라이언트 자기 시계만 쓴다. GetServerWorldTimeSeconds는 RTT/2가 아니라 게임스테이트 복제 주기 + 한 프레임만큼
-		 *  뒤처져 있어서, "추정 서버시간 - 타임스탬프"가 음수가 되고 0으로 잘렸다.
+		/** 클라이언트 자기 시계만 쓴다. GetServerWorldTimeSeconds는 전송 시간을 보정하지 않고, 서버가 0.1초마다 갱신한 시각을
+		 *  게임스테이트가 다른 박자로 복제해 받은 값이 이미 0~100ms 지나 있다. 그래서 RTT/2를 더해도 나이가 30ms가량 짧아
+		 *  Latency 0에서는 "추정 서버시간 - 타임스탬프"가 대부분 음수가 되고 0으로 잘렸다.
 		 *  상태를 받은 뒤 흐른 시간에는 그런 편향이 없다. 서버에서 오는 전송 시간은 아래에서 더한다. */
 		PacketAge = static_cast<float>(FApp::GetCurrentTime() - StateReceivedRealTime);
 
