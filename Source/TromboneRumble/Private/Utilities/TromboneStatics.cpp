@@ -185,6 +185,18 @@ bool UTromboneStatics::PopOverlay(const APlayerController* PlayerController)
 	return false;
 }
 
+bool UTromboneStatics::CloseAllPopups(const UObject* WorldContextObject)
+{
+	const UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull);
+	if (const URootUI* RootUI = World ? GetRootUI(World->GetFirstPlayerController()) : nullptr)
+	{
+		return RootUI->ClearStack(TromboneGamePlayTags::Trombone_UI_Layer_Popup);
+	}
+
+	LOG_WITH_CURRENT_CONTEXT(Error, TEXT("Failed to close popups"));
+	return false;
+}
+
 URootUI* UTromboneStatics::GetRootUI(const APlayerController* PlayerController)
 {
 	if (PlayerController && PlayerController->GetLocalPlayer())

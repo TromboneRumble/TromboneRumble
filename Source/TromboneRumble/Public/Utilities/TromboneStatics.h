@@ -86,7 +86,15 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "TromboneStatics|UI")
 	static bool PopOverlay(const APlayerController* PlayerController);
-	
+
+	/**
+	 * Close every popup at once with a single transition. Use to leave the popup context entirely.
+	 * Popups closed this way skip their close sound, close animation and OnPopupClosed.
+	 *
+	 * @return true if the popup layer was found, false otherwise
+	 */
+	static bool CloseAllPopups(const UObject* WorldContextObject);
+
 public:
 	
 	/** @return The root UI layout widget

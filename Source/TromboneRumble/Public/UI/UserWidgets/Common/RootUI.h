@@ -87,6 +87,14 @@ public:
 	bool PopStack(FGameplayTag LayerTag) const;
 
 	/**
+	 * Remove every widget in a layer with a single transition. Covered widgets are never shown on the way out.
+	 *
+	 * @param LayerTag Layer to clear.
+	 * @return Whether the layer was found.
+	 */
+	bool ClearStack(FGameplayTag LayerTag) const;
+
+	/**
 	 * Register a stack as a layer. Call from the widget blueprint for layers beyond the three defaults, bottom to top.
 	 *
 	 * @param LayerTag Tag the layer is looked up by.

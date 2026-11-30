@@ -290,3 +290,15 @@ bool URootUI::PopStack(const FGameplayTag LayerTag) const
 	}
 	return true;
 }
+
+bool URootUI::ClearStack(const FGameplayTag LayerTag) const
+{
+	UCommonActivatableWidgetStack* TargetStack = GetLayer(LayerTag);
+	if (!TargetStack)
+	{
+		return false;
+	}
+
+	TargetStack->ClearWidgets();
+	return true;
+}
