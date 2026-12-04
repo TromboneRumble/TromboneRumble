@@ -83,7 +83,7 @@ void UMainMenuWidget::Init()
 		CB_Settings->OnClicked().RemoveAll(this);
 		CB_Settings->OnClicked().AddLambda([this]
 		{
-			UTromboneStatics::ShowPopupAsync<USettingPopup>(GetWorld());
+			UTromboneStatics::ShowPopup<USettingPopup>(GetWorld());
 		});
 	}
 	if (CB_Customize)
@@ -119,7 +119,7 @@ void UMainMenuWidget::HandlePlayButtonClicked()
 		return;
 	}
 
-	UTromboneStatics::ShowPopupAsync<UPlayModePopup>(GetWorld());
+	UTromboneStatics::ShowPopup<UPlayModePopup>(GetWorld());
 }
 
 bool UMainMenuWidget::TryShowFirstTutorialPopup() const
@@ -152,10 +152,10 @@ void UMainMenuWidget::ShowTutorialPopup() const
 		};
 		Params.RightCallback = [this]
 		{
-			UTromboneStatics::ShowPopupAsync<UPlayModePopup>(GetWorld());
+			UTromboneStatics::ShowPopup<UPlayModePopup>(GetWorld());
 		};
 
-		UTromboneStatics::ShowPopupAsync<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
+		UTromboneStatics::ShowPopup<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
 		{
 			Popup.Init(Params);
 		});
@@ -195,7 +195,7 @@ void UMainMenuWidget::ShowQuitPopup() const
 			}
 		};
 		
-		UTromboneStatics::ShowPopupAsync<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
+		UTromboneStatics::ShowPopup<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
 		{
 			Popup.Init(Params);
 		});

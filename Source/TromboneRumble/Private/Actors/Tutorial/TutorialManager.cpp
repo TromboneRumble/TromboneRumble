@@ -244,7 +244,7 @@ void ATutorialManager::ShowTutorialCompletePopup() const
 			UTromboneStatics::OpenLevel(GetWorld(), ELevelType::MainMenu);
 		};
 		
-		UTromboneStatics::ShowPopupAsync<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
+		UTromboneStatics::ShowPopup<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
 		{
 			Popup.Init(Params);
 		});

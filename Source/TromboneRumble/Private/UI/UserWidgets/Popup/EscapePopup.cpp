@@ -51,7 +51,7 @@ void UEscapePopup::NativeConstruct()
 
 void UEscapePopup::HandleOptionButtonClicked() const
 {
-	UTromboneStatics::ShowPopupAsync<USettingPopup>(GetWorld());
+	UTromboneStatics::ShowPopup<USettingPopup>(GetWorld());
 }
 
 void UEscapePopup::HandleDisconnectButtonClicked() const
@@ -70,7 +70,7 @@ void UEscapePopup::HandleDisconnectButtonClicked() const
 		}
 	};
 
-	UTromboneStatics::ShowPopupAsync<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
+	UTromboneStatics::ShowPopup<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
 	{
 		Popup.Init(Params);
 	});
@@ -89,7 +89,7 @@ void UEscapePopup::HandleTeleportButtonClicked()
 		RequestTeleportToResetPoint();
 	};
 
-	UTromboneStatics::ShowPopupAsync<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
+	UTromboneStatics::ShowPopup<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
 	{
 		Popup.Init(Params);
 	});

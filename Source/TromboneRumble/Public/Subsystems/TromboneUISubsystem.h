@@ -35,7 +35,7 @@ public:
 
 private:
 
-	/** Start loading every UI class the game is sure to open, so no first open waits on a load */
+	/** Load every UI class the game is sure to open, so opening one never waits on a load */
 	void PreloadUIClasses();
 
 	UPROPERTY(Transient)

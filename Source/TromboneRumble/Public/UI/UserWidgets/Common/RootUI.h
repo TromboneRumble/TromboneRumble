@@ -5,8 +5,6 @@
 #include "CoreMinimal.h"
 #include "CommonActivatableWidget.h"
 #include "CommonUserWidget.h"
-#include "Engine/AssetManager.h"
-#include "Engine/StreamableManager.h"
 #include "GameplayTagContainer.h"
 #include "Widgets/CommonActivatableWidgetContainer.h"
 #include "RootUI.generated.h"
@@ -15,19 +13,6 @@ enum class ECommonInputType : uint8;
 class UCommonActionWidget;
 class UPerformanceWidget;
 class UProjectVersionWidget;
-
-/** Where an async push currently is when its callback runs. */
-enum class EAsyncPushState : uint8
-{
-	/** The load was canceled. The widget pointer is null. */
-	Canceled,
-
-	/** The widget exists but is not active yet. Put data in here so the first frame is not empty. */
-	Initialize,
-
-	/** The widget is on its layer. */
-	AfterPush
-};
 
 /**
  * RootUI hosts the UI layers of one local player and the overlays that live as long as the root.
@@ -66,20 +51,6 @@ public:
 	T* AddWidgetToStack(TSubclassOf<UCommonActivatableWidget> WidgetClass, FGameplayTag LayerTag, TFunctionRef<void(T&)> InstanceInitFunc) const;
 
 	/**
-	 * Load the class first, then push it. Input is blocked while the load runs so the player cannot act on a half built screen.
-	 * When the class is already loaded, the push happens at once and StateFunc runs before this returns.
-	 * NOTE: StateFunc runs once for Initialize and once for AfterPush, or once for Canceled.
-	 *
-	 * @param WidgetClass Soft class to load and create.
-	 * @param LayerTag Layer to push onto.
-	 * @param bSuspendInputUntilComplete Block all input until the widget is on its layer.
-	 * @param StateFunc Called as the push moves through EAsyncPushState.
-	 * @return Handle of the load. Keep it to cancel the push. Null when no load was needed: the class was already loaded or not set.
-	 */
-	template <typename T>
-	TSharedPtr<FStreamableHandle> AddWidgetToStackAsync(TSoftClassPtr<UCommonActivatableWidget> WidgetClass, FGameplayTag LayerTag, bool bSuspendInputUntilComplete, TFunction<void(EAsyncPushState, T*)> StateFunc);
-
-	/**
 	 * Deactivate the top widget of a layer. For every layer except the bottom one, focus is handed back to the widget below.
 	 *
 	 * @param LayerTag Layer to pop from.
@@ -116,17 +87,6 @@ public:
 	/** Show or hide the FPS and ping overlay. Collapsed widgets do not tick, so hiding also stops the cost. */
 	void SetPerformanceWidgetVisible(bool bVisible) const;
 
-	/**
-	 * Block every input type for this player until ResumeInput is called with the returned token.
-	 *
-	 * @param Reason Name that shows up in the input filter. The returned token is this name plus a number.
-	 * @return Token to pass to ResumeInput. NAME_None when there is no input subsystem.
-	 */
-	FName SuspendInput(FName Reason);
-
-	/** Lift a block set by SuspendInput. Safe to call with NAME_None. */
-	void ResumeInput(FName Token);
-
 private:
 
 	/** Register the three bound stacks. Runs on initialize and again for the designer preview. */
@@ -143,9 +103,6 @@ private:
 
 	/** Is the cursor hidden because of gamepad input. Only a cursor we hid gets restored. */
 	bool bCursorHiddenForGamepad = false;
-
-	/** Counter that makes every suspend token unique. */
-	int32 InputSuspensions = 0;
 
 	/** Layers by tag. */
 	UPROPERTY(Transient)
@@ -219,54 +176,4 @@ T* URootUI::AddWidgetToStack(const TSubclassOf<UCommonActivatableWidget> WidgetC
 	}
 
 	return TargetStack->AddWidget<T>(WidgetClass, InstanceInitFunc);
-}
-
-template <typename T>
-TSharedPtr<FStreamableHandle> URootUI::AddWidgetToStackAsync(const TSoftClassPtr<UCommonActivatableWidget> WidgetClass, const FGameplayTag LayerTag, const bool bSuspendInputUntilComplete, TFunction<void(EAsyncPushState, T*)> StateFunc)
-{
-	static_assert(std::is_base_of_v<UCommonActivatableWidget, T>, "T must be a child of UCommonActivatableWidget");
-
-	if (WidgetClass.IsNull())
-	{
-		StateFunc(EAsyncPushState::Canceled, nullptr);
-		return nullptr;
-	}
-
-	auto PushLoadedClass = [this, WidgetClass, LayerTag, StateFunc]()
-	{
-		T* Widget = AddWidgetToStack<T>(WidgetClass.Get(), LayerTag, [&StateFunc](T& NewWidget)
-		{
-			StateFunc(EAsyncPushState::Initialize, &NewWidget);
-		});
-		StateFunc(EAsyncPushState::AfterPush, Widget);
-	};
-
-	// Preloaded or opened before. The streamable delegate would land a frame late even for a loaded class
-	if (WidgetClass.Get())
-	{
-		PushLoadedClass();
-		return nullptr;
-	}
-
-	const FName SuspendToken = bSuspendInputUntilComplete ? SuspendInput(TEXT("PushingWidgetToLayer")) : NAME_None;
-
-	FStreamableManager& Streamable = UAssetManager::Get().GetStreamableManager();
-	TSharedPtr<FStreamableHandle> Handle = Streamable.RequestAsyncLoad(WidgetClass.ToSoftObjectPath(), FStreamableDelegate::CreateWeakLambda(this,
-		[this, PushLoadedClass, SuspendToken]()
-		{
-			ResumeInput(SuspendToken);
-			PushLoadedClass();
-		}));
-
-	// A canceled load must still give the input back
-	if (Handle.IsValid())
-	{
-		Handle->BindCancelDelegate(FStreamableDelegate::CreateWeakLambda(this, [this, StateFunc, SuspendToken]()
-		{
-			ResumeInput(SuspendToken);
-			StateFunc(EAsyncPushState::Canceled, nullptr);
-		}));
-	}
-
-	return Handle;
 }

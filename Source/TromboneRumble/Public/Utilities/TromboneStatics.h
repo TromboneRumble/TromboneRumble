@@ -103,20 +103,20 @@ public:
 	static URootUI* GetRootUI(const APlayerController* PlayerController);
 	
 	/**
-	 * Show a popup on the Popup layer. Classes are preloaded at startup, so this normally pushes at once.
-	 * If the class is still loading, input is blocked until it finishes.
+	 * Show a popup on the Popup layer. UTromboneUISubsystem loads every popup class at startup, so this pushes at once.
 	 * NOTE: InitFunc runs before the popup activates.
 	 *
 	 * @tparam T Popup type. Must have an entry in UTromboneConfig.
-	 * @param InitFunc Optional. Put data in the popup before its first frame.
+	 * @param InitFunc Optional. Put data in the popup before it activates.
+	 * @return The popup on top of the Popup layer, or null when the root or the config entry is missing.
 	 */
 	template<typename T>
-	static void ShowPopupAsync(const UObject* WorldContextObject, TFunction<void(T&)> InitFunc = nullptr);
+	static T* ShowPopup(const UObject* WorldContextObject, TFunction<void(T&)> InitFunc = nullptr);
 
 };
 
 template <typename T>
-void UTromboneStatics::ShowPopupAsync(const UObject* WorldContextObject, TFunction<void(T&)> InitFunc)
+T* UTromboneStatics::ShowPopup(const UObject* WorldContextObject, TFunction<void(T&)> InitFunc)
 {
 	static_assert(std::is_base_of_v<UCommonActivatableWidget, T>, "T must be a child of UCommonActivatableWidget");
 
@@ -124,22 +124,23 @@ void UTromboneStatics::ShowPopupAsync(const UObject* WorldContextObject, TFuncti
 	URootUI* RootUI = World ? GetRootUI(World->GetFirstPlayerController()) : nullptr;
 	if (!RootUI)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[UTromboneStatics::ShowPopupAsync] RootUI not found"));
-		return;
+		UE_LOG(LogTemp, Error, TEXT("[UTromboneStatics::ShowPopup] RootUI not found"));
+		return nullptr;
 	}
 
 	const TSoftClassPtr<UCommonActivatableWidget> PopupClass = UTromboneConfig::Get()->GetPopupClass<T>();
 	if (PopupClass.IsNull())
 	{
-		UE_LOG(LogTemp, Error, TEXT("[UTromboneStatics::ShowPopupAsync] Popup class for type %s not found in config"), *T::StaticClass()->GetName());
-		return;
+		UE_LOG(LogTemp, Error, TEXT("[UTromboneStatics::ShowPopup] Popup class for type %s not found in config"), *T::StaticClass()->GetName());
+		return nullptr;
 	}
 
-	RootUI->AddWidgetToStackAsync<T>(PopupClass, TromboneGamePlayTags::Trombone_UI_Layer_Popup, true, [InitFunc](const EAsyncPushState State, T* Popup)
+	// Loaded at startup, so this only resolves the pointer
+	return RootUI->AddWidgetToStack<T>(PopupClass.LoadSynchronous(), TromboneGamePlayTags::Trombone_UI_Layer_Popup, [&InitFunc](T& Popup)
 	{
-		if (State == EAsyncPushState::Initialize && InitFunc && Popup)
+		if (InitFunc)
 		{
-			InitFunc(*Popup);
+			InitFunc(Popup);
 		}
 	});
 }

@@ -127,7 +127,7 @@ void UCustomizeMenuWidget::ShowBackPopup()
 	};
 	Params.RightCallback = [this]() { UTromboneStatics::OpenLevel(this, ELevelType::MainMenu); };
 
-	UTromboneStatics::ShowPopupAsync<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
+	UTromboneStatics::ShowPopup<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
 	{
 		Popup.Init(Params);
 	});

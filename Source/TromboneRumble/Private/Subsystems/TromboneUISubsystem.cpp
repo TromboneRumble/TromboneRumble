@@ -49,10 +49,10 @@ void UTromboneUISubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 void UTromboneUISubsystem::Deinitialize()
 {
-	// Cancels a load still running, or releases the classes once loaded
+	// Lets the preloaded classes unload with the game instance
 	if (PreloadHandle.IsValid())
 	{
-		PreloadHandle->CancelHandle();
+		PreloadHandle->ReleaseHandle();
 		PreloadHandle.Reset();
 	}
 
@@ -89,8 +89,8 @@ void UTromboneUISubsystem::PreloadUIClasses()
 	AddPath(Config->LoadingWidgetClass);
 	AddPath(Config->FadeWidgetClass);
 
-	// No callback needed. A popup opened before this finishes joins the same load in URootUI::AddWidgetToStackAsync
-	PreloadHandle = UAssetManager::Get().GetStreamableManager().RequestAsyncLoad(Paths);
+	// Runs behind the startup loading screen, so the stall is never seen. Every popup is ready before the main menu
+	PreloadHandle = UAssetManager::Get().GetStreamableManager().RequestSyncLoad(Paths);
 }
 
 void UTromboneUISubsystem::AttachRootUI(APlayerController* PlayerController)

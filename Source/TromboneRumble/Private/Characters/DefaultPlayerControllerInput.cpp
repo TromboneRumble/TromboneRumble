@@ -158,7 +158,7 @@ void ADefaultPlayerController::Handle_SprintReleased()
 
 void ADefaultPlayerController::Handle_Escape()
 {
-	UTromboneStatics::ShowPopupAsync<UEscapePopup>(GetWorld());
+	UTromboneStatics::ShowPopup<UEscapePopup>(GetWorld());
 }
 
 void ADefaultPlayerController::Handle_CameraZoom(const FInputActionValue& Value)

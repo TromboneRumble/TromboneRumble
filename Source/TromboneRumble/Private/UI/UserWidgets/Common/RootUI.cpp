@@ -204,39 +204,6 @@ void URootUI::FocusActiveWidgetDesiredTarget() const
 	}
 }
 
-FName URootUI::SuspendInput(const FName Reason)
-{
-	UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer());
-	if (!InputSubsystem)
-	{
-		return NAME_None;
-	}
-
-	// Each call gets its own token so overlapping loads do not release each other's block
-	FName Token = Reason;
-	Token.SetNumber(++InputSuspensions);
-
-	InputSubsystem->SetInputTypeFilter(ECommonInputType::MouseAndKeyboard, Token, true);
-	InputSubsystem->SetInputTypeFilter(ECommonInputType::Gamepad, Token, true);
-	InputSubsystem->SetInputTypeFilter(ECommonInputType::Touch, Token, true);
-	return Token;
-}
-
-void URootUI::ResumeInput(const FName Token)
-{
-	if (Token == NAME_None)
-	{
-		return;
-	}
-
-	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
-	{
-		InputSubsystem->SetInputTypeFilter(ECommonInputType::MouseAndKeyboard, Token, false);
-		InputSubsystem->SetInputTypeFilter(ECommonInputType::Gamepad, Token, false);
-		InputSubsystem->SetInputTypeFilter(ECommonInputType::Touch, Token, false);
-	}
-}
-
 UCommonActivatableWidget* URootUI::AddWidgetToStack(const TSubclassOf<UCommonActivatableWidget> WidgetClass, const FGameplayTag LayerTag) const
 {
 	if (!WidgetClass)

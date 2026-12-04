@@ -222,7 +222,7 @@ void USettingPopup::ShowUnsavedChangesPopup()
 		OnClickReset();
 	};
 
-	UTromboneStatics::ShowPopupAsync<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
+	UTromboneStatics::ShowPopup<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)
 	{
 		Popup.Init(Params);
 	});
