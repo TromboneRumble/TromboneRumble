@@ -5,6 +5,7 @@
 #include "Data/QuestData.h"
 #include "Subsystems/VoiceChatSubsystem.h"
 #include "Subsystems/WorldSubsystem/TutorialWorldSubsystem.h"
+#include "UI/UserWidgets/Popup/EscapePopup.h"
 #include "Utilities/TromboneStatics.h"
 
 void ADefaultPlayerController::AcknowledgePossession(APawn* InPawn)

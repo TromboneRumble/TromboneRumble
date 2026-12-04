@@ -1,6 +1,6 @@
 #include "DeveloperSettings/TromboneConfig.h"
+#include "CommonActivatableWidget.h"
 #include "TromboneGamePlayTags.h"
-#include "UI/UserWidgets/Popup/TwoButtonPopup.h"
 
 UTromboneConfig::UTromboneConfig()
 	: CharacterSkinColors( {FLinearColor::Red}),

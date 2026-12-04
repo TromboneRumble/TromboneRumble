@@ -5,6 +5,8 @@
 #include "Characters/DefaultTromboneCharacter.h"
 #include "Components/ActorComponents/ClientToServerRelayComponent.h"
 #include "UI/UserWidgets/Common/CommonButtonBaseExtension.h"
+#include "UI/UserWidgets/Popup/TwoButtonPopup.h"
+#include "UI/UserWidgets/Settings/SettingPopup.h"
 #include "Utilities/DebugHelper.h"
 #include "Utilities/TromboneStatics.h"
 

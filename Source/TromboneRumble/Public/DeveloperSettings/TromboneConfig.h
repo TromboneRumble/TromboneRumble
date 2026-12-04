@@ -5,13 +5,10 @@
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
 #include "GameplayTagContainer.h"
-#include "UI/UserWidgets/Popup/EscapePopup.h"
-#include "UI/UserWidgets/Popup/PlayModePopup.h"
-#include "UI/UserWidgets/Popup/TwoButtonPopup.h"
-#include "UI/UserWidgets/Settings/SettingPopup.h"
 #include "TromboneConfig.generated.h"
 
 class URootUI;
+class UCommonActivatableWidget;
 class AInstrumentBase;
 enum class EWeaponType : uint8;
 class UMaterialInterface;
@@ -49,15 +46,6 @@ public:
 	 * Get the global Trombone UI settings object.
 	 */
 	static const UTromboneConfig* Get();
-	
-	
-	/**
-	 * Find the widget class for a popup type. Walks up the class hierarchy, so a subclass of a listed type finds its parent's entry.
-	 *
-	 * @param PopupType Native popup class to look up.
-	 * @return Soft class of the popup widget. Null when neither the type nor a parent is listed.
-	 */
-	TSoftClassPtr<UCommonActivatableWidget> GetPopupClass(const UClass* PopupType) const;
 
 	/** @return Soft class of the popup widget for type T. Null when T has no entry. */
 	template<typename T>
@@ -135,6 +123,16 @@ public:
 	/** Interval for updating the performance widget (seconds) */
 	UPROPERTY(Config, NoClear, EditAnywhere, BlueprintReadOnly, Category = "Gameplay|Common", meta = (ClampMin = "0.1", ClampMax = "5.0"))
 	float PerformanceWidgetUpdateInterval;
+
+private:
+
+	/**
+	 * Find the widget class for a popup type. Walks up the class hierarchy, so a subclass of a listed type finds its parent's entry.
+	 *
+	 * @param PopupType Native popup class to look up.
+	 * @return Soft class of the popup widget. Null when neither the type nor a parent is listed.
+	 */
+	TSoftClassPtr<UCommonActivatableWidget> GetPopupClass(const UClass* PopupType) const;
 
 #if WITH_EDITORONLY_DATA
 public:

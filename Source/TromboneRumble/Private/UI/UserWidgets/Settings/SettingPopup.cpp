@@ -6,6 +6,7 @@
 #include "Framework/TromboneGameInstance.h"
 #include "Groups/CommonButtonGroupBase.h"
 #include "Input/CommonUIInputTypes.h"
+#include "UI/UserWidgets/Popup/TwoButtonPopup.h"
 #include "UI/UserWidgets/Settings/AudioOptionPanel.h"
 #include "UI/UserWidgets/Settings/OptionPanelBase.h"
 #include "UI/UserWidgets/Settings/GameplayOptionPanel.h"

@@ -11,6 +11,7 @@
 #include "Subsystems/ToastSubsystem.h"
 #include "UI/UserWidgets/Popup/PlayModePopup.h"
 #include "UI/UserWidgets/Popup/TwoButtonPopup.h"
+#include "UI/UserWidgets/Settings/SettingPopup.h"
 #include "Utilities/Defines.h"
 #include "Utilities/TromboneStatics.h"
 
