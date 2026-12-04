@@ -74,7 +74,7 @@ public:
 	 * @param LayerTag Layer to push onto.
 	 * @param bSuspendInputUntilComplete Block all input until the widget is on its layer.
 	 * @param StateFunc Called as the push moves through EAsyncPushState.
-	 * @return Handle of the load. Keep it to cancel the push. Null when the class was already loaded.
+	 * @return Handle of the load. Keep it to cancel the push. Null when no load was needed: the class was already loaded or not set.
 	 */
 	template <typename T>
 	TSharedPtr<FStreamableHandle> AddWidgetToStackAsync(TSoftClassPtr<UCommonActivatableWidget> WidgetClass, FGameplayTag LayerTag, bool bSuspendInputUntilComplete, TFunction<void(EAsyncPushState, T*)> StateFunc);
