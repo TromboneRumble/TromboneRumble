@@ -7,6 +7,7 @@
 #include "TromboneUISubsystem.generated.h"
 
 class URootUI;
+struct FStreamableHandle;
 
 /**
  * Owns the single root layout for the local player.
@@ -34,13 +35,20 @@ public:
 
 private:
 
+	/** Start loading every UI class the game is sure to open, so no first open waits on a load */
+	void PreloadUIClasses();
+
 	UPROPERTY(Transient)
 	TObjectPtr<URootUI> RootUI;
+
+	/** Keeps the preloaded classes in memory while the game instance lives */
+	TSharedPtr<FStreamableHandle> PreloadHandle;
 
 public:
 
 	//~ Begin USubsystem interface
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
 	//~ End USubsystem interface
 };

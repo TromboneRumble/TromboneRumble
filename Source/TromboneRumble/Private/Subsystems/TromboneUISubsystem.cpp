@@ -3,8 +3,10 @@
 #include "Subsystems/TromboneUISubsystem.h"
 #include "Blueprint/UserWidget.h"
 #include "DeveloperSettings/TromboneConfig.h"
+#include "Engine/AssetManager.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
+#include "Engine/StreamableManager.h"
 #include "UI/UserWidgets/Common/RootUI.h"
 #include "Utilities/DebugHelper.h"
 
@@ -38,8 +40,22 @@ bool UTromboneUISubsystem::ShouldCreateSubsystem(UObject* Outer) const
 	return !CastChecked<UGameInstance>(Outer)->IsDedicatedServerInstance();
 }
 
+void UTromboneUISubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+
+	PreloadUIClasses();
+}
+
 void UTromboneUISubsystem::Deinitialize()
 {
+	// Cancels a load still running, or releases the classes once loaded
+	if (PreloadHandle.IsValid())
+	{
+		PreloadHandle->CancelHandle();
+		PreloadHandle.Reset();
+	}
+
 	if (RootUI)
 	{
 		RootUI->RemoveFromParent();
@@ -47,6 +63,34 @@ void UTromboneUISubsystem::Deinitialize()
 	}
 
 	Super::Deinitialize();
+}
+
+void UTromboneUISubsystem::PreloadUIClasses()
+{
+	const UTromboneConfig* Config = UTromboneConfig::Get();
+	if (!Config)
+	{
+		return;
+	}
+
+	TArray<FSoftObjectPath> Paths;
+	auto AddPath = [&Paths](const TSoftClassPtr<UCommonActivatableWidget>& Class)
+	{
+		if (!Class.IsNull())
+		{
+			Paths.Add(Class.ToSoftObjectPath());
+		}
+	};
+
+	for (const FPopupClassEntry& Entry : Config->PopupClasses)
+	{
+		AddPath(Entry.WidgetClass);
+	}
+	AddPath(Config->LoadingWidgetClass);
+	AddPath(Config->FadeWidgetClass);
+
+	// No callback needed. A popup opened before this finishes joins the same load in URootUI::AddWidgetToStackAsync
+	PreloadHandle = UAssetManager::Get().GetStreamableManager().RequestAsyncLoad(Paths);
 }
 
 void UTromboneUISubsystem::AttachRootUI(APlayerController* PlayerController)

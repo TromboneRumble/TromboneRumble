@@ -67,13 +67,14 @@ public:
 
 	/**
 	 * Load the class first, then push it. Input is blocked while the load runs so the player cannot act on a half built screen.
-	 * NOTE: This operation is async. StateFunc runs once for Initialize and once for AfterPush, or once for Canceled.
+	 * When the class is already loaded, the push happens at once and StateFunc runs before this returns.
+	 * NOTE: StateFunc runs once for Initialize and once for AfterPush, or once for Canceled.
 	 *
 	 * @param WidgetClass Soft class to load and create.
 	 * @param LayerTag Layer to push onto.
 	 * @param bSuspendInputUntilComplete Block all input until the widget is on its layer.
 	 * @param StateFunc Called as the push moves through EAsyncPushState.
-	 * @return Handle of the load. Keep it to cancel the push.
+	 * @return Handle of the load. Keep it to cancel the push. Null when the class was already loaded.
 	 */
 	template <typename T>
 	TSharedPtr<FStreamableHandle> AddWidgetToStackAsync(TSoftClassPtr<UCommonActivatableWidget> WidgetClass, FGameplayTag LayerTag, bool bSuspendInputUntilComplete, TFunction<void(EAsyncPushState, T*)> StateFunc);
@@ -231,19 +232,30 @@ TSharedPtr<FStreamableHandle> URootUI::AddWidgetToStackAsync(const TSoftClassPtr
 		return nullptr;
 	}
 
+	auto PushLoadedClass = [this, WidgetClass, LayerTag, StateFunc]()
+	{
+		T* Widget = AddWidgetToStack<T>(WidgetClass.Get(), LayerTag, [&StateFunc](T& NewWidget)
+		{
+			StateFunc(EAsyncPushState::Initialize, &NewWidget);
+		});
+		StateFunc(EAsyncPushState::AfterPush, Widget);
+	};
+
+	// Preloaded or opened before. The streamable delegate would land a frame late even for a loaded class
+	if (WidgetClass.Get())
+	{
+		PushLoadedClass();
+		return nullptr;
+	}
+
 	const FName SuspendToken = bSuspendInputUntilComplete ? SuspendInput(TEXT("PushingWidgetToLayer")) : NAME_None;
 
 	FStreamableManager& Streamable = UAssetManager::Get().GetStreamableManager();
 	TSharedPtr<FStreamableHandle> Handle = Streamable.RequestAsyncLoad(WidgetClass.ToSoftObjectPath(), FStreamableDelegate::CreateWeakLambda(this,
-		[this, WidgetClass, LayerTag, StateFunc, SuspendToken]()
+		[this, PushLoadedClass, SuspendToken]()
 		{
 			ResumeInput(SuspendToken);
-
-			T* Widget = AddWidgetToStack<T>(WidgetClass.Get(), LayerTag, [&StateFunc](T& NewWidget)
-			{
-				StateFunc(EAsyncPushState::Initialize, &NewWidget);
-			});
-			StateFunc(EAsyncPushState::AfterPush, Widget);
+			PushLoadedClass();
 		}));
 
 	// A canceled load must still give the input back

@@ -103,8 +103,9 @@ public:
 	static URootUI* GetRootUI(const APlayerController* PlayerController);
 	
 	/**
-	 * Show a popup on the Popup layer after loading its class. Input is blocked while the load runs.
-	 * NOTE: This operation is async. InitFunc runs before the popup activates.
+	 * Show a popup on the Popup layer. Classes are preloaded at startup, so this normally pushes at once.
+	 * If the class is still loading, input is blocked until it finishes.
+	 * NOTE: InitFunc runs before the popup activates.
 	 *
 	 * @tparam T Popup type. Must have an entry in UTromboneConfig.
 	 * @param InitFunc Optional. Put data in the popup before its first frame.
