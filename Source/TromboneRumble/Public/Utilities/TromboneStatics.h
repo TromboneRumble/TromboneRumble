@@ -104,19 +104,18 @@ public:
 	
 	/**
 	 * Show a popup on the Popup layer. UTromboneUISubsystem loads every popup class at startup, so this pushes at once.
-	 * NOTE: InitFunc runs before the popup activates.
+	 * NOTE: InitFunc runs before the popup activates. When the top of the Popup layer is already this class, nothing is pushed and InitFunc does not run.
 	 *
 	 * @tparam T Popup type. Must have an entry in UTromboneConfig.
 	 * @param InitFunc Optional. Put data in the popup before it activates.
-	 * @return The popup on top of the Popup layer, or null when the root or the config entry is missing.
 	 */
 	template<typename T>
-	static T* ShowPopup(const UObject* WorldContextObject, TFunction<void(T&)> InitFunc = nullptr);
+	static void ShowPopup(const UObject* WorldContextObject, TFunction<void(T&)> InitFunc = nullptr);
 
 };
 
 template <typename T>
-T* UTromboneStatics::ShowPopup(const UObject* WorldContextObject, TFunction<void(T&)> InitFunc)
+void UTromboneStatics::ShowPopup(const UObject* WorldContextObject, TFunction<void(T&)> InitFunc)
 {
 	static_assert(std::is_base_of_v<UCommonActivatableWidget, T>, "T must be a child of UCommonActivatableWidget");
 
@@ -125,18 +124,18 @@ T* UTromboneStatics::ShowPopup(const UObject* WorldContextObject, TFunction<void
 	if (!RootUI)
 	{
 		UE_LOG(LogTemp, Error, TEXT("[UTromboneStatics::ShowPopup] RootUI not found"));
-		return nullptr;
+		return;
 	}
 
 	const TSoftClassPtr<UCommonActivatableWidget> PopupClass = UTromboneConfig::Get()->GetPopupClass<T>();
 	if (PopupClass.IsNull())
 	{
 		UE_LOG(LogTemp, Error, TEXT("[UTromboneStatics::ShowPopup] Popup class for type %s not found in config"), *T::StaticClass()->GetName());
-		return nullptr;
+		return;
 	}
 
 	// Loaded at startup, so this only resolves the pointer
-	return RootUI->AddWidgetToStack<T>(PopupClass.LoadSynchronous(), TromboneGamePlayTags::Trombone_UI_Layer_Popup, [&InitFunc](T& Popup)
+	RootUI->AddWidgetToStack<T>(PopupClass.LoadSynchronous(), TromboneGamePlayTags::Trombone_UI_Layer_Popup, [&InitFunc](T& Popup)
 	{
 		if (InitFunc)
 		{
