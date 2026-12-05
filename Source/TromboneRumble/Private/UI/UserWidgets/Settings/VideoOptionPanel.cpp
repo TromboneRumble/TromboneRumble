@@ -259,11 +259,6 @@ void UVideoOptionPanel::BuildOptions()
 {
 	if (!GraphicsOptionsDataTable || !OptionCycleWidgetClass || !VB_OptionContainer) return;
 
-	if (UGameUserSettings* VideoSettings = GEngine->GetGameUserSettings())
-	{
-		VideoSettings->LoadSettings();
-	}
-
 	VB_OptionContainer->ClearChildren();
 	CreatedWidgets.Empty();
 
