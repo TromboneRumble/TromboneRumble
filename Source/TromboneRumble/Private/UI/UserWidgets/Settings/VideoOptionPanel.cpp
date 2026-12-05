@@ -247,17 +247,6 @@ void UVideoOptionPanel::ApplySettingsFromUI(bool bSaveToDisk)
 	SaveManagerSubsystem->ApplyVideo(NewSettings, bSaveToDisk);
 }
 
-void UVideoOptionPanel::ApplySettingsFromSavedData()
-{
-	Super::ApplySettingsFromSavedData();
-	
-	if (UGameUserSettings* VideoSettings = GEngine->GetGameUserSettings())
-	{
-		VideoSettings->LoadSettings(true);
-		VideoSettings->ApplySettings(false);
-	}
-}
-
 bool UVideoOptionPanel::IsDirty() const
 {
     if (Super::IsDirty())
