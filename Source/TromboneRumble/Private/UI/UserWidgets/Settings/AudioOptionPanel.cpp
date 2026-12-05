@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/Settings/AudioOptionPanel.h"
 #include "AkGameplayStatics.h"
 #include "Data/WwiseData.h"

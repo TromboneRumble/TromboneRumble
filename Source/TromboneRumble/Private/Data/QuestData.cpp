@@ -1,4 +1,6 @@
-﻿#include "Data/QuestData.h"
+﻿// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
+#include "Data/QuestData.h"
 
 FActiveQuestData::FActiveQuestData()
 {

@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Subsystems/AppearanceSubsystem.h"
 #include "EasySessionSubsystem.h"
 #include "DeveloperSettings/TromboneConfig.h"

@@ -1,4 +1,6 @@
-﻿#include "Data/WwiseData.h"
+﻿// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
+#include "Data/WwiseData.h"
 #include "AkGameplayStatics.h"
 
 namespace WwiseRTPC

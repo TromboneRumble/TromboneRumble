@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/Customize/CustomizeMenuWidget.h"
 #include "CommonButtonBase.h"
 #include "Components/ActorComponents/CustomizationComponent.h"

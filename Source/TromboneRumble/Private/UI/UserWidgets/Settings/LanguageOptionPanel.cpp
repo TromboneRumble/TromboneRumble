@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/Settings/LanguageOptionPanel.h"
 #include "Kismet/KismetInternationalizationLibrary.h"
 #include "UI/UserWidgets/Settings/SubWidgets/OptionCycleRowWidget.h"

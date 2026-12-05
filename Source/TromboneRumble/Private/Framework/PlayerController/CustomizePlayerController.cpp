@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Framework/PlayerController/CustomizePlayerController.h"
 #include "Camera/CameraActor.h"
 #include "EnhancedInputComponent.h"

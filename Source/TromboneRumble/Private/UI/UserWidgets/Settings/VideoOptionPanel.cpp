@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/Settings/VideoOptionPanel.h"
 #include "Components/VerticalBox.h"
 #include "GameFramework/GameUserSettings.h"

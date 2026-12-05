@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Components/ActorComponents/NameplateComponent.h"
 #include "Components/WidgetComponent.h"
 #include "GameFramework/Pawn.h"

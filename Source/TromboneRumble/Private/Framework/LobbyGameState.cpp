@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Framework/LobbyGameState.h"
 #include "Framework/TromboneGameInstance.h"
 #include "Net/UnrealNetwork.h"

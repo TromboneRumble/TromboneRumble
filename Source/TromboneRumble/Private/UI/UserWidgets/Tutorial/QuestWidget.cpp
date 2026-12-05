@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/Tutorial/QuestWidget.h"
 #include "CommonTextBlock.h"
 #include "Actors/Tutorial/TutorialManager.h"

@@ -1,4 +1,6 @@
-﻿#include "Utilities/TromboneCheatManager.h"
+﻿// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
+#include "Utilities/TromboneCheatManager.h"
 #include "Actors/Gimmick/Breakable/BreakableProp.h"
 #include "Actors/Gimmick/Garbage/GarbageSpawner.h"
 #include "Actors/Gimmick/Spotlight/SpotlightManager.h"

@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/Common/FadeWidget.h"
 
 UFadeWidget::UFadeWidget()

@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Subsystems/WorldSubsystem/TutorialWorldSubsystem.h"
 #include "TromboneGamePlayTags.h"
 #include "Actors/Gimmick/GimmickManager.h"

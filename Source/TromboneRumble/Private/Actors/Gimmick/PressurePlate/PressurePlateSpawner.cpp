@@ -1,3 +1,4 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
 
 #include "Actors/Gimmick/PressurePlate/PressurePlateSpawner.h"
 #include "Actors/Gimmick/PressurePlate/PressurePlateBase.h"

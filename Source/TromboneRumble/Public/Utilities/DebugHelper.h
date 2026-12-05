@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
 
 #pragma once
 #define PRINT_WITH_CURRENT_CONTEXT(Msg) Debug::Print(FString::Printf(TEXT("[%s] %s"), *FString(__FUNCTION__), *FString(Msg)))

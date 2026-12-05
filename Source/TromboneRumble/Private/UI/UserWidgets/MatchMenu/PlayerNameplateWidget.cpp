@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/MatchMenu/PlayerNameplateWidget.h"
 #include "Framework/DefaultPlayerState.h"
 #include "Pawns/MatchPawn.h"

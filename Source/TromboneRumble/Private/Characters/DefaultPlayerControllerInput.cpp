@@ -1,4 +1,6 @@
-﻿#include "Characters/DefaultPlayerController.h"
+﻿// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
+#include "Characters/DefaultPlayerController.h"
 #include "Characters/DefaultTromboneCharacter.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"

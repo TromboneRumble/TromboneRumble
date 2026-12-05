@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Pawns/MatchPawn.h"
 #include "UI/UserWidgets/MatchMenu/VoiceVolumeRowWidget.h"
 #include "Blueprint/UserWidget.h"

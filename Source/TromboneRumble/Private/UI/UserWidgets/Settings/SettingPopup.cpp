@@ -1,4 +1,6 @@
-﻿#include "UI/UserWidgets/Settings/SettingPopup.h"
+﻿// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
+#include "UI/UserWidgets/Settings/SettingPopup.h"
 #include "CommonAnimatedSwitcher.h"
 #include "CommonButtonBase.h"
 #include "CommonInputSubsystem.h"

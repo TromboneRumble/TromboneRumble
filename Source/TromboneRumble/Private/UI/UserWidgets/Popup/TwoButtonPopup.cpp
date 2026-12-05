@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/Popup/TwoButtonPopup.h"
 #include "CommonTextBlock.h"
 #include "UI/UserWidgets/Common/CommonButtonBaseExtension.h"

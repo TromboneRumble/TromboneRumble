@@ -1,4 +1,6 @@
-﻿#pragma once
+﻿// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
+#pragma once
 
 #include "CoreMinimal.h"
 #include "Engine/DataTable.h"

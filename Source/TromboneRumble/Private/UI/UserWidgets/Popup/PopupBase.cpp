@@ -1,4 +1,6 @@
-﻿#include "UI/UserWidgets/Popup/PopupBase.h"
+﻿// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
+#include "UI/UserWidgets/Popup/PopupBase.h"
 
 #include "AkGameplayStatics.h"
 #include "AkGameplayTypes.h"

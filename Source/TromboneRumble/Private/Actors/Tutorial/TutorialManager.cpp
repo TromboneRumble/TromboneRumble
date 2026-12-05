@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Actors/Tutorial/TutorialManager.h"
 #include "AkGameplayStatics.h"
 #include "Actors/Tutorial/TutorialDummy.h"

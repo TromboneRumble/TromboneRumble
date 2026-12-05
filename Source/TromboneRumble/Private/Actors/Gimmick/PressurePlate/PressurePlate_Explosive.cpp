@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Actors/Gimmick/PressurePlate/PressurePlate_Explosive.h"
 #include "Actors/Gimmick/PressurePlate/PressurePlateBase.h"
 #include "Components/SphereComponent.h"

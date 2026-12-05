@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "DeveloperSettings/TromboneConfig.h"
 #include "CommonActivatableWidget.h"
 #include "TromboneGamePlayTags.h"

@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/Settings/SubWidgets/OptionCycleRowWidget.h"
 #include "CommonRotator.h"
 #include "CommonTextBlock.h"

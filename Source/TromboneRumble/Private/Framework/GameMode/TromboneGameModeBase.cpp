@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Framework/GameMode/TromboneGameModeBase.h"
 #include "Framework/DefaultPlayerState.h"
 #include "Subsystems/AppearanceSubsystem.h"

@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Components/AmplifiedAudioCaptureComponent.h"
 
 int32 UAmplifiedAudioCaptureComponent::OnGenerateAudio(float* OutAudio, int32 NumSamples)

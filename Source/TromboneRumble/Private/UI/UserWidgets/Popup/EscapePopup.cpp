@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/Popup/EscapePopup.h"
 #include "EasySessionStatics.h"
 #include "EasySessionSubsystem.h"

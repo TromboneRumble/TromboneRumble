@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "UI/UserWidgets/InGame/SubWidgets/PerformanceWidget.h"
 #include "CommonTextBlock.h"
 #include "DeveloperSettings/TromboneConfig.h"

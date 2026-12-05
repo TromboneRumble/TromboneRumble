@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Framework/GameMode/TutorialGameMode.h"
 #include "Data/QuestData.h"
 #include "Items/InstrumentBase.h"

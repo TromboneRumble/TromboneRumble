@@ -1,3 +1,5 @@
+// Copyright (C) 2026 biksari studio. All Rights Reserved.
+
 #include "Actors/Gimmick/Spotlight/SpotlightManager.h"
 #include "Data/Gimmick/SpotlightGimmickConfig.h"
 #include "Actors/Gimmick/Spotlight/SpotlightZone.h"
