@@ -15,13 +15,13 @@ class TROMBONERUMBLE_API UGameplayOptionPanel : public UOptionPanelBase
 	
 public:
 	
-	// ~ Begin UOptionPanelBase Interface
+	//~ Begin UOptionPanelBase Interface
 	virtual void RefreshUI() override;
 	virtual void ApplySettingsFromUI(bool bSaveToDisk) override;
 	virtual void ApplySettingsFromSavedData() override;
 	virtual bool IsDirty() const override;
 	virtual UWidget* GetFirstFocusRow() const override;
-	// ~ End UOptionPanelBase Interface
+	//~ End UOptionPanelBase Interface
 
 protected:
 	

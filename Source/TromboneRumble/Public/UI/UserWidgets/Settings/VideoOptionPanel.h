@@ -57,12 +57,12 @@ class TROMBONERUMBLE_API UVideoOptionPanel : public UOptionPanelBase
 	
 public:
 	
-	// ~ Begin UOptionPanelBase Interface
+	//~ Begin UOptionPanelBase Interface
 	virtual void RefreshUI() override;
 	virtual void ApplySettingsFromUI(bool bSaveToDisk) override;
 	virtual bool IsDirty() const override;
 	virtual UWidget* GetFirstFocusRow() const override;
-	// ~ End UOptionPanelBase Interface
+	//~ End UOptionPanelBase Interface
 	
 protected:
 	
@@ -91,11 +91,11 @@ private:
 	UFUNCTION()
 	void OnWindowModeChanged(int32 Value, ERotatorDirection RotatorDir);
 	
-public:
+protected:
 	
-	// ~ Begin UUserWidget Interface
+	//~ Begin UUserWidget Interface
 	virtual void NativeOnInitialized() override;
 	virtual void NativePreConstruct() override;
-	// ~ End UUserWidget Interface
+	//~ End UUserWidget Interface
 	
 };

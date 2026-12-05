@@ -18,20 +18,20 @@ class TROMBONERUMBLE_API UAudioOptionPanel : public UOptionPanelBase
 
 public:
 
-	// ~ Begin UOptionPanelBase Interface
+	//~ Begin UOptionPanelBase Interface
 	virtual void RefreshUI() override;
 	virtual void ApplySettingsFromUI(bool bSaveToDisk) override;
 	virtual void ApplySettingsFromSavedData() override;
 	virtual bool IsDirty() const override;
 	virtual UWidget* GetFirstFocusRow() const override;
-	// ~ End UOptionPanelBase Interface
+	//~ End UOptionPanelBase Interface
 
 protected:
 
-	// ~ Begin UOptionPanelBase Interface
+	//~ Begin UOptionPanelBase Interface
 	virtual void Register() override;
 	virtual void Unregister() override;
-	// ~ End UOptionPanelBase Interface
+	//~ End UOptionPanelBase Interface
 
 private:
 

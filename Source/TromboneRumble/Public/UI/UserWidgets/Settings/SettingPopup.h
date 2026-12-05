@@ -45,7 +45,7 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UCommonButtonBase> Button_Apply;
 	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UCommonButtonBase> Button_Reset;
+	TObjectPtr<UCommonButtonBase> Button_Revert;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UCommonAnimatedSwitcher> CAS_Settings;
@@ -89,7 +89,8 @@ private:
 	void HandleActivePanelChanged(UWidget* ActiveWidget, int32 Index);
 	
 	void OnClickApply();
-	void OnClickReset();
+	/** Discards unapplied changes. Restores the saved settings on panels that apply live, then reloads every panel from the settings */
+	void OnClickRevert();
 	
 	bool IsAnyPanelDirty() const;
 	void ShowUnsavedChangesPopup();

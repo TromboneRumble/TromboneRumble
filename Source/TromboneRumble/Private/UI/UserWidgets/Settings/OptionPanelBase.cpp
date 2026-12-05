@@ -15,7 +15,7 @@ void UOptionPanelBase::NativeConstruct()
 	
 	Register();
 	
-	if (bAutoRefreshUIOnActivate)
+	if (bRefreshUIOnConstruct)
 	{
 		RefreshUI();
 	}
@@ -25,7 +25,7 @@ void UOptionPanelBase::NativeDestruct()
 {
 	Unregister();
 	
-	if (bAutoReapplySettingsOnDeactivate)
+	if (bRestoreSavedSettingsOnDestruct)
 	{
 		ApplySettingsFromSavedData();
 	}

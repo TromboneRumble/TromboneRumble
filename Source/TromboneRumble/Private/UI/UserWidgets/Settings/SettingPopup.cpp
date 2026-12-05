@@ -68,7 +68,7 @@ void USettingPopup::OnClickApply()
 	}
 }
 
-void USettingPopup::OnClickReset()
+void USettingPopup::OnClickRevert()
 {
 	for (const auto& Panel : OptionPanels)
 	{
@@ -89,9 +89,9 @@ void USettingPopup::NativeOnInitialized()
 		Button_Apply->OnClicked().AddUObject(this, &USettingPopup::OnClickApply);
 	}
 	
-	if (Button_Reset)
+	if (Button_Revert)
 	{
-		Button_Reset->OnClicked().AddUObject(this, &USettingPopup::OnClickReset);
+		Button_Revert->OnClicked().AddUObject(this, &USettingPopup::OnClickRevert);
 	}
 	
 	OptionPanels = { Widget_AudioOptions, Widget_VideoOptions, Widget_LanguageOptions, Widget_GameplayOptions };
@@ -219,7 +219,7 @@ void USettingPopup::ShowUnsavedChangesPopup()
 
 	Params.RightCallback = [this]()
 	{
-		OnClickReset();
+		OnClickRevert();
 	};
 
 	UTromboneStatics::ShowPopup<UTwoButtonPopup>(GetWorld(), [Params](UTwoButtonPopup& Popup)

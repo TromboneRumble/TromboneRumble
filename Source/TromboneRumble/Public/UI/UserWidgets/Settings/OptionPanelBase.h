@@ -17,13 +17,13 @@ class TROMBONERUMBLE_API UOptionPanelBase : public UCommonActivatableWidget
 	
 public:
 	
-	/** Should automatically Refresh UI on activate? */
+	/** Refresh the UI from the current settings on construct, which runs on every popup open */
 	UPROPERTY(EditAnywhere, Category = "Options")
-	bool bAutoRefreshUIOnActivate = true;
+	bool bRefreshUIOnConstruct = true;
 	
-	/** Should automatically reapply currently activated option panel's 'saved' data on deactivate? */
+	/** Reapply the saved settings on destruct, which runs on every popup close. Panels that apply changes live need it */
 	UPROPERTY(EditAnywhere, Category = "Options")
-	bool bAutoReapplySettingsOnDeactivate = true;
+	bool bRestoreSavedSettingsOnDestruct = true;
 	
 public:
 	
@@ -58,14 +58,15 @@ protected:
 	UPROPERTY()
 	TObjectPtr<USaveManagerSubsystem> SaveManagerSubsystem;
 
-public:
+protected:
 	
-	// ~ Begin UCommonActivatableWidget Interface
+	//~ Begin UUserWidget Interface
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
+	//~ End UUserWidget Interface
 
-protected:
+	//~ Begin UCommonActivatableWidget Interface
 	virtual UWidget* NativeGetDesiredFocusTarget() const override;
-	// ~ End UCommonActivatableWidget Interface
+	//~ End UCommonActivatableWidget Interface
 	
 };
