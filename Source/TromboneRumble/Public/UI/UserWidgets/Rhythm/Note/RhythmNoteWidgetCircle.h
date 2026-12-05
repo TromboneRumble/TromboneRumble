@@ -10,7 +10,7 @@ class USizeBox;
 /**
  * 
  */
-UCLASS(Abstract, meta = (DiableNativeTick))
+UCLASS(Abstract, meta = (DisableNativeTick))
 class TROMBONERUMBLE_API URhythmNoteWidgetCircle : public URhythmNoteWidgetBase
 {
 	GENERATED_BODY()
