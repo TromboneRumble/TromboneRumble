@@ -298,9 +298,11 @@ void UVideoOptionPanel::BuildOptions()
 			{
 				NewWidget->OnRotatedWithDirection().AddDynamic(this, &UVideoOptionPanel::OnWindowModeChanged);
 			}
-			else if (Row->OptionType != EGraphicsOptionType::Resolution &&
-					 Row->OptionType != EGraphicsOptionType::VSync &&
-					 Row->OptionType != EGraphicsOptionType::WindowMode)
+			else if (Row->OptionType == EGraphicsOptionType::Resolution || Row->OptionType == EGraphicsOptionType::VSync)
+			{
+				NewWidget->OnRotatedWithDirection().AddDynamic(this, &UVideoOptionPanel::OnResolutionOrVSyncChanged);
+			}
+			else
 			{
 				NewWidget->OnRotatedWithDirection().AddDynamic(this, &UVideoOptionPanel::OnSubOptionChanged);
 			}
@@ -320,6 +322,8 @@ void UVideoOptionPanel::OnOverallQualityChanged(const int32 Value, ERotatorDirec
 			Row->SetSelectedIndex(Value);
 		}
 	}
+	
+	OnSettingsChanged.Broadcast();
 }
 
 void UVideoOptionPanel::OnSubOptionChanged(int32 Value, ERotatorDirection RotatorDir)
@@ -328,6 +332,8 @@ void UVideoOptionPanel::OnSubOptionChanged(int32 Value, ERotatorDirection Rotato
 	{
 		OverallRow->SetSelectedIndex(OverallRow->GetOptions().Num() - 1);
 	}
+	
+	OnSettingsChanged.Broadcast();
 }
 
 void UVideoOptionPanel::OnWindowModeChanged(const int32 Value, ERotatorDirection RotatorDir)
@@ -336,4 +342,11 @@ void UVideoOptionPanel::OnWindowModeChanged(const int32 Value, ERotatorDirection
 	{
 		ResWidget->SetInteractionEnabled(EWindowMode::ConvertIntToWindowMode(Value) == EWindowMode::Windowed);
 	}
+	
+	OnSettingsChanged.Broadcast();
+}
+
+void UVideoOptionPanel::OnResolutionOrVSyncChanged(int32 Value, ERotatorDirection RotatorDir)
+{
+	OnSettingsChanged.Broadcast();
 }

@@ -91,10 +91,15 @@ private:
 	void HandleActivePanelChanged(UWidget* ActiveWidget, int32 Index);
 	
 	void OnClickApply();
+	
 	/** Discards unapplied changes. Restores the saved settings on panels that apply live, then reloads every panel from the settings */
 	void OnClickRevert();
 	
 	bool IsAnyPanelDirty() const;
+	
+	/** Enables the revert button only while a panel has changes to discard */
+	void UpdateRevertButton();
+	
 	void ShowUnsavedChangesPopup();
 	
 private:

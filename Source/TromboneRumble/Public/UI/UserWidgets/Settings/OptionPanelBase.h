@@ -25,6 +25,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Options")
 	bool bRestoreSavedSettingsOnDestruct = true;
 	
+	/** Broadcast when the user changes a value that IsDirty compares */
+	FSimpleMulticastDelegate OnSettingsChanged;
+	
 public:
 	
 	/** Synchronize ui from saved data */

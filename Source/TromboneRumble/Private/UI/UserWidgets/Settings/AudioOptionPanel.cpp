@@ -214,12 +214,12 @@ void UAudioOptionPanel::NativeOnInitialized()
 
 	if (WBP_MasterSlider)
 	{
-		WBP_MasterSlider->Init([](const float Value){ WwiseRTPC::SetVolume(WwiseRTPC::MasterVolume, Value); });
+		WBP_MasterSlider->Init([this](const float Value){ WwiseRTPC::SetVolume(WwiseRTPC::MasterVolume, Value); OnSettingsChanged.Broadcast(); });
 	}
-	if (WBP_BGMSlider) WBP_BGMSlider->Init([](const float Value) { WwiseRTPC::SetVolume(WwiseRTPC::BGMVolume, Value); });
-	if (WBP_MusicSlider) WBP_MusicSlider->Init([](const float Value) { WwiseRTPC::SetVolume(WwiseRTPC::MusicVolume, Value); });
-	if (WBP_SFXSlider) WBP_SFXSlider->Init([](const float Value) { WwiseRTPC::SetVolume(WwiseRTPC::SFXVolume, Value); });
-	if (WBP_UISlider) WBP_UISlider->Init([](const float Value) { WwiseRTPC::SetVolume(WwiseRTPC::UIVolume, Value); });
+	if (WBP_BGMSlider) WBP_BGMSlider->Init([this](const float Value) { WwiseRTPC::SetVolume(WwiseRTPC::BGMVolume, Value); OnSettingsChanged.Broadcast(); });
+	if (WBP_MusicSlider) WBP_MusicSlider->Init([this](const float Value) { WwiseRTPC::SetVolume(WwiseRTPC::MusicVolume, Value); OnSettingsChanged.Broadcast(); });
+	if (WBP_SFXSlider) WBP_SFXSlider->Init([this](const float Value) { WwiseRTPC::SetVolume(WwiseRTPC::SFXVolume, Value); OnSettingsChanged.Broadcast(); });
+	if (WBP_UISlider) WBP_UISlider->Init([this](const float Value) { WwiseRTPC::SetVolume(WwiseRTPC::UIVolume, Value); OnSettingsChanged.Broadcast(); });
 	if (WBP_VoiceVolumeSlider)
 	{
 		WBP_VoiceVolumeSlider->Init([this](const float Value)
@@ -229,10 +229,12 @@ void UAudioOptionPanel::NativeOnInitialized()
 				//마이크 기본 옵션이 너무 작아서 임의로 늘림
 				VCS->SetMicTestVolume(Value * 2000.0f);
 			}
+			OnSettingsChanged.Broadcast();
 		});
 	}
 
 	if (OC_Microphone) OC_Microphone->OnRotatedWithDirection().AddDynamic(this, &ThisClass::OnMicRotated);
+	if (OC_VOIP) OC_VOIP->OnRotatedWithDirection().AddDynamic(this, &ThisClass::OnVoipRotated);
 	if (CBR_MicTest) CBR_MicTest->OnClicked().AddUObject(this, &UAudioOptionPanel::OnMicTestToggled);
 	if (CBR_NoiseSuppression) CBR_NoiseSuppression->OnClicked().AddUObject(this, &UAudioOptionPanel::OnNoiseSuppressionToggled);
 }
@@ -305,6 +307,13 @@ void UAudioOptionPanel::OnMicRotated(int32 NewIndex, ERotatorDirection RotatorDi
 			if (CBR_MicTest) CBR_MicTest->SetChecked(false);
 		}
 	}
+	
+	OnSettingsChanged.Broadcast();
+}
+
+void UAudioOptionPanel::OnVoipRotated(int32 NewIndex, ERotatorDirection RotatorDir)
+{
+	OnSettingsChanged.Broadcast();
 }
 
 void UAudioOptionPanel::OnNoiseSuppressionToggled()
@@ -314,6 +323,8 @@ void UAudioOptionPanel::OnNoiseSuppressionToggled()
 	{
 		VCS->SetNoiseSuppression(CBR_NoiseSuppression->IsChecked());
 	}
+	
+	OnSettingsChanged.Broadcast();
 }
 
 void UAudioOptionPanel::OnMicTestToggled()

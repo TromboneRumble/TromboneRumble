@@ -68,6 +68,8 @@ void USettingPopup::OnClickApply()
 			Panel->ApplySettingsFromUI(true);
 		}
 	}
+	
+	UpdateRevertButton();
 }
 
 void USettingPopup::OnClickRevert()
@@ -80,6 +82,8 @@ void USettingPopup::OnClickRevert()
 			Panel->RefreshUI();
 		}
 	}
+	
+	UpdateRevertButton();
 }
 
 void USettingPopup::NativeOnInitialized()
@@ -97,6 +101,13 @@ void USettingPopup::NativeOnInitialized()
 	}
 	
 	OptionPanels = { Widget_AudioOptions, Widget_VideoOptions, Widget_LanguageOptions, Widget_GameplayOptions };
+	for (UOptionPanelBase* Panel : OptionPanels)
+	{
+		if (Panel)
+		{
+			Panel->OnSettingsChanged.AddUObject(this, &ThisClass::UpdateRevertButton);
+		}
+	}
 }
 
 void USettingPopup::NativeOnActivated()
@@ -166,6 +177,8 @@ void USettingPopup::NativeConstruct()
 		
 		CategoryButtonGroup->SetSelectionRequired(true);
 	}
+	
+	UpdateRevertButton();
 }
 
 void USettingPopup::HandleTabSelected(UCommonButtonBase* Button, const int32 /*Index*/)
@@ -199,6 +212,14 @@ bool USettingPopup::IsAnyPanelDirty() const
 	}
 	
 	return false;
+}
+
+void USettingPopup::UpdateRevertButton()
+{
+	if (Button_Revert)
+	{
+		Button_Revert->SetIsEnabled(IsAnyPanelDirty());
+	}
 }
 
 void USettingPopup::ShowUnsavedChangesPopup()

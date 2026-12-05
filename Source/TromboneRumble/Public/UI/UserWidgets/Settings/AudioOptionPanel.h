@@ -72,6 +72,9 @@ private:
 
 	UFUNCTION()
 	void OnMicRotated(int32 NewIndex, ERotatorDirection RotatorDir);
+	
+	UFUNCTION()
+	void OnVoipRotated(int32 NewIndex, ERotatorDirection RotatorDir);
 
 	void OnMicTestToggled();
 	void OnNoiseSuppressionToggled();

@@ -81,4 +81,5 @@ void ULanguageOptionPanel::OnLanguageRotated(int32 Value, ERotatorDirection Rota
 {
 	// if select a language, applied to the game immediately
 	ApplySettingsFromUI(false);
+	OnSettingsChanged.Broadcast();
 }

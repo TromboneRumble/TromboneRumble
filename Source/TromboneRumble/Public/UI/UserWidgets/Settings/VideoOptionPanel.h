@@ -92,6 +92,8 @@ private:
 	void OnSubOptionChanged(int32 Value, ERotatorDirection RotatorDir);
 	UFUNCTION()
 	void OnWindowModeChanged(int32 Value, ERotatorDirection RotatorDir);
+	UFUNCTION()
+	void OnResolutionOrVSyncChanged(int32 Value, ERotatorDirection RotatorDir);
 	
 protected:
 	
