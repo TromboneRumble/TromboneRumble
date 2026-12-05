@@ -52,5 +52,7 @@ private:
 	UFUNCTION()
 	void OnLanguageRotated(int32 Value, ERotatorDirection RotatorDir);
 	
+	/** Language saved to disk. Selecting a language applies it live, so closing without Apply goes back to this */
+	FString SavedCulture;
 	
 };

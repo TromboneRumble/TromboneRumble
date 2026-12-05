@@ -13,6 +13,8 @@ void ULanguageOptionPanel::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 	
+	SavedCulture = UKismetInternationalizationLibrary::GetCurrentLanguage();
+	
 	if (OC_Language)
 	{
 		OC_Language->OnRotatedWithDirection().AddDynamic(this, &ThisClass::OnLanguageRotated);
@@ -50,6 +52,10 @@ void ULanguageOptionPanel::ApplySettingsFromUI(bool bSaveToDisk)
 	{
 		const FString NewCulture = SupportedCultures[SelectedIndex];
 		UKismetInternationalizationLibrary::SetCurrentLanguage(NewCulture, bSaveToDisk);
+		if (bSaveToDisk)
+		{
+			SavedCulture = NewCulture;
+		}
 	}
 }
 
@@ -57,8 +63,7 @@ void ULanguageOptionPanel::ApplySettingsFromSavedData()
 {
 	Super::ApplySettingsFromSavedData();
 	
-	const FString CurrentLanguage = UKismetInternationalizationLibrary::GetCurrentLanguage();
-	UKismetInternationalizationLibrary::SetCurrentLanguage(CurrentLanguage, false);
+	UKismetInternationalizationLibrary::SetCurrentLanguage(SavedCulture, false);
 }
 
 bool ULanguageOptionPanel::IsDirty() const
@@ -68,8 +73,8 @@ bool ULanguageOptionPanel::IsDirty() const
 		return true;
 	}
 	
-	// language apply immediately upon selection, it always returns false
-	return false;
+	// Selecting a language applies it at once, so the live language differs from the saved one until Apply
+	return UKismetInternationalizationLibrary::GetCurrentLanguage() != SavedCulture;
 }
 
 void ULanguageOptionPanel::OnLanguageRotated(int32 Value, ERotatorDirection RotatorDir)
