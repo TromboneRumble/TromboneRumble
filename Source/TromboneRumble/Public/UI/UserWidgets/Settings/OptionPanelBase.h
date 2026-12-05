@@ -28,16 +28,16 @@ public:
 public:
 	
 	/** Synchronize ui from saved data */
-	virtual void RefreshUI();
+	virtual void RefreshUI() {}
 
 	/**
 	 * Apply the values from the UI to the actual settings.
 	 * @param bSaveToDisk if true, changes will be saved to the disk.
 	 */
-	virtual void ApplySettingsFromUI(bool bSaveToDisk = true);
+	virtual void ApplySettingsFromUI(bool bSaveToDisk = true) {}
 	
 	/** Apply the values from the saved data */
-	virtual void ApplySettingsFromSavedData();
+	virtual void ApplySettingsFromSavedData() {}
 	
 	/** @return Whether there are any changes in this options panel */
 	virtual bool IsDirty() const { return false; }
@@ -45,14 +45,6 @@ public:
 	/** @return The row widget that should receive focus first when this panel is shown. */
 	virtual UWidget* GetFirstFocusRow() const { return nullptr; }
 
-protected:
-
-	/** Registers the widget events. e.g. button click events. */
-	virtual void Register();
-
-	/** Unregisters the widget events. e.g. button click events. */
-	virtual void Unregister();
-	
 protected:
 	
 	UPROPERTY()

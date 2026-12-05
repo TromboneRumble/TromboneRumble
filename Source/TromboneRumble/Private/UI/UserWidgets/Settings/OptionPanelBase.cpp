@@ -13,8 +13,6 @@ void UOptionPanelBase::NativeConstruct()
 	
 	SaveManagerSubsystem = GetGameInstance()->GetSubsystem<USaveManagerSubsystem>();
 	
-	Register();
-	
 	if (bRefreshUIOnConstruct)
 	{
 		RefreshUI();
@@ -23,32 +21,10 @@ void UOptionPanelBase::NativeConstruct()
 
 void UOptionPanelBase::NativeDestruct()
 {
-	Unregister();
-	
 	if (bRestoreSavedSettingsOnDestruct)
 	{
 		ApplySettingsFromSavedData();
 	}
 	
 	Super::NativeDestruct();
-}
-
-void UOptionPanelBase::Register()
-{
-}
-
-void UOptionPanelBase::Unregister()
-{
-}
-
-void UOptionPanelBase::RefreshUI()
-{
-}
-
-void UOptionPanelBase::ApplySettingsFromUI(bool bSaveToDisk)
-{
-}
-
-void UOptionPanelBase::ApplySettingsFromSavedData()
-{
 }

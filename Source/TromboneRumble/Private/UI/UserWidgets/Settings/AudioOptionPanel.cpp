@@ -206,9 +206,9 @@ bool UAudioOptionPanel::IsDirty() const
 	return false;
 }
 
-void UAudioOptionPanel::Register()
+void UAudioOptionPanel::NativeOnInitialized()
 {
-	Super::Register();
+	Super::NativeOnInitialized();
 
 	if (WBP_MasterSlider)
 	{
@@ -230,33 +230,25 @@ void UAudioOptionPanel::Register()
 		});
 	}
 
-	PopulateMicCycleWidget();
+	if (OC_Microphone) OC_Microphone->OnRotatedWithDirection().AddDynamic(this, &ThisClass::OnMicRotated);
+	if (CBR_MicTest) CBR_MicTest->OnClicked().AddUObject(this, &UAudioOptionPanel::OnMicTestToggled);
+	if (CBR_NoiseSuppression) CBR_NoiseSuppression->OnClicked().AddUObject(this, &UAudioOptionPanel::OnNoiseSuppressionToggled);
+}
 
-	if (OC_Microphone)
-	{
-		OC_Microphone->OnRotatedWithDirection().RemoveAll(this);
-		OC_Microphone->OnRotatedWithDirection().AddDynamic(this, &ThisClass::OnMicRotated);
-	}
+void UAudioOptionPanel::NativeConstruct()
+{
+	// Super refreshes the UI, which matches the saved microphone against this list
+	PopulateMicCycleWidget();
 
 	if (CBR_MicTest)
 	{
 		CBR_MicTest->SetChecked(false); // 패널 열릴 때 항상 비활성화 상태로 시작
-		CBR_MicTest->OnClicked().RemoveAll(this);
-		CBR_MicTest->OnClicked().AddUObject(this, &UAudioOptionPanel::OnMicTestToggled);
 	}
 
-	if (CBR_NoiseSuppression)
-	{
-		if (SaveManagerSubsystem)
-		{
-			CBR_NoiseSuppression->SetChecked(SaveManagerSubsystem->GetAudioSettings().bNoiseSuppression);
-		}
-		CBR_NoiseSuppression->OnClicked().RemoveAll(this);
-		CBR_NoiseSuppression->OnClicked().AddUObject(this, &UAudioOptionPanel::OnNoiseSuppressionToggled);
-	}
+	Super::NativeConstruct();
 }
 
-void UAudioOptionPanel::Unregister()
+void UAudioOptionPanel::NativeDestruct()
 {
 	// 마이크 테스트 중이면 패널 닫힐 때 강제 중단
 	if (UVoiceChatSubsystem* VCS = GetVCS())
@@ -264,29 +256,7 @@ void UAudioOptionPanel::Unregister()
 		VCS->EndMicTest();
 	}
 
-	if (OC_Microphone)
-	{
-		OC_Microphone->OnRotatedWithDirection().RemoveAll(this);
-	}
-
-	if (CBR_MicTest)
-	{
-		CBR_MicTest->OnClicked().RemoveAll(this);
-	}
-
-	if (CBR_NoiseSuppression)
-	{
-		CBR_NoiseSuppression->OnClicked().RemoveAll(this);
-	}
-
-	Super::Unregister();
-
-	if (WBP_MasterSlider) WBP_MasterSlider->Init(nullptr);
-	if (WBP_BGMSlider) WBP_BGMSlider->Init(nullptr);
-	if (WBP_MusicSlider) WBP_MusicSlider->Init(nullptr);
-	if (WBP_SFXSlider) WBP_SFXSlider->Init(nullptr);
-	if (WBP_UISlider) WBP_UISlider->Init(nullptr);
-	if (WBP_VoiceVolumeSlider) WBP_VoiceVolumeSlider->Init(nullptr);
+	Super::NativeDestruct();
 }
 
 UVoiceChatSubsystem* UAudioOptionPanel::GetVCS() const

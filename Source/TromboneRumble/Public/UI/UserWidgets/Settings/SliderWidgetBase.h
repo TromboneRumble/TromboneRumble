@@ -96,15 +96,14 @@ private:
 	/** Last state handed to the progress bar, so the color is only set on change. */
 	bool bHighlighted = false;
 
-public:
+protected:
 
-	// ~ Begin UUserWidget Interface
+	//~ Begin UUserWidget Interface
+	virtual void NativeOnInitialized() override;
 	virtual void NativePreConstruct() override;
-	virtual void NativeConstruct() override;
-	virtual void NativeDestruct() override;
 	virtual void NativeOnAddedToFocusPath(const FFocusEvent& InFocusEvent) override;
 	virtual void NativeOnRemovedFromFocusPath(const FFocusEvent& InFocusEvent) override;
 	virtual void NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	virtual void NativeOnMouseLeave(const FPointerEvent& InMouseEvent) override;
-	// ~ End UUserWidget Interface
+	//~ End UUserWidget Interface
 };

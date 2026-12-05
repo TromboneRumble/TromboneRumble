@@ -7,24 +7,13 @@ UWidget* ULanguageOptionPanel::GetFirstFocusRow() const
 	return OC_Language ? OC_Language->GetFocusWidget() : nullptr;
 }
 
-void ULanguageOptionPanel::Register()
+void ULanguageOptionPanel::NativeOnInitialized()
 {
-	Super::Register();
+	Super::NativeOnInitialized();
 	
 	if (OC_Language)
 	{
-		OC_Language->OnRotatedWithDirection().RemoveAll(this);
 		OC_Language->OnRotatedWithDirection().AddDynamic(this, &ThisClass::OnLanguageRotated);
-	}
-}
-
-void ULanguageOptionPanel::Unregister()
-{
-	Super::Unregister();
-	
-	if (OC_Language)
-	{
-		OC_Language->OnRotatedWithDirection().RemoveAll(this);
 	}
 }
 

@@ -28,26 +28,14 @@ void USliderWidgetBase::NativePreConstruct()
 	ApplyProgressBarColors(NormalFillColor, NormalBackgroundColor);
 }
 
-void USliderWidgetBase::NativeConstruct()
+void USliderWidgetBase::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 	
 	if (Slider)
 	{
-		Slider->OnValueChanged.RemoveAll(this);
 		Slider->OnValueChanged.AddDynamic(this, &ThisClass::OnSliderValueChanged);
 	}
-}
-
-void USliderWidgetBase::NativeDestruct()
-{
-	if (Slider)
-	{
-		Slider->OnValueChanged.RemoveAll(this);
-	}
-	OnValueChanged = nullptr;
-
-	Super::NativeDestruct();
 }
 
 void USliderWidgetBase::NativeOnAddedToFocusPath(const FFocusEvent& InFocusEvent)

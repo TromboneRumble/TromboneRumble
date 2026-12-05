@@ -28,10 +28,11 @@ public:
 
 protected:
 
-	//~ Begin UOptionPanelBase Interface
-	virtual void Register() override;
-	virtual void Unregister() override;
-	//~ End UOptionPanelBase Interface
+	//~ Begin UUserWidget Interface
+	virtual void NativeOnInitialized() override;
+	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
+	//~ End UUserWidget Interface
 
 private:
 
