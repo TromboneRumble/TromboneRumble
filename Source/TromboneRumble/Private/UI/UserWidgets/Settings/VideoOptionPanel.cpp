@@ -24,6 +24,34 @@ namespace
 	{
 		return Labels.IndexOfByPredicate([&Resolution](const FText& Label) { return ParseResolutionLabel(Label) == Resolution; });
 	}
+
+	// Resolution of the selected label. Zero when nothing is selected or the label is not a resolution
+	FIntPoint GetSelectedResolution(const UOptionCycleRowWidget& Row)
+	{
+		const TArray<FText>& Options = Row.GetOptions();
+		const int32 Index = Row.GetCurrentIndex();
+		return Options.IsValidIndex(Index) ? ParseResolutionLabel(Options[Index]) : FIntPoint::ZeroValue;
+	}
+
+	// The quality rows, the GameUserSettings getter each one shows and the field each one applies to
+	struct FQualityOption
+	{
+		EGraphicsOptionType Type;
+		int32 (UGameUserSettings::*Get)() const;
+		int32 FGraphicsSettingData::*Field;
+	};
+
+	const FQualityOption QualityOptions[] =
+	{
+		{ EGraphicsOptionType::ViewDistance,       &UGameUserSettings::GetViewDistanceQuality,       &FGraphicsSettingData::ViewDistance },
+		{ EGraphicsOptionType::AntiAliasing,       &UGameUserSettings::GetAntiAliasingQuality,       &FGraphicsSettingData::AntiAliasing },
+		{ EGraphicsOptionType::PostProcess,        &UGameUserSettings::GetPostProcessingQuality,     &FGraphicsSettingData::PostProcess },
+		{ EGraphicsOptionType::Shadow,             &UGameUserSettings::GetShadowQuality,             &FGraphicsSettingData::Shadow },
+		{ EGraphicsOptionType::GlobalIllumination, &UGameUserSettings::GetGlobalIlluminationQuality, &FGraphicsSettingData::GlobalIllumination },
+		{ EGraphicsOptionType::Reflections,        &UGameUserSettings::GetReflectionQuality,         &FGraphicsSettingData::Reflections },
+		{ EGraphicsOptionType::Texture,            &UGameUserSettings::GetTextureQuality,            &FGraphicsSettingData::Texture },
+		{ EGraphicsOptionType::Effects,            &UGameUserSettings::GetVisualEffectQuality,       &FGraphicsSettingData::Effects },
+	};
 }
 
 UWidget* UVideoOptionPanel::GetFirstFocusRow() const
@@ -73,47 +101,23 @@ void UVideoOptionPanel::RefreshUI()
     	return;
     }
 
-	if (CreatedWidgets.Contains(EGraphicsOptionType::OverallQuality))
+	if (UOptionCycleRowWidget* OverallRow = CreatedWidgets.FindRef(EGraphicsOptionType::OverallQuality))
 	{
 		const int32 OverallLevel = VideoSettings->GetOverallScalabilityLevel();
-    
-		if (OverallLevel == -1)
+		const int32 CustomIndex = OverallRow->GetOptions().Num() - 1;
+		OverallRow->SetSelectedIndex(OverallLevel == -1 ? CustomIndex : OverallLevel);
+	}
+
+	for (const FQualityOption& Option : QualityOptions)
+	{
+		if (UOptionCycleRowWidget* Row = CreatedWidgets.FindRef(Option.Type))
 		{
-			const int32 CustomIndex = CreatedWidgets[EGraphicsOptionType::OverallQuality]->GetOptions().Num() - 1;
-			CreatedWidgets[EGraphicsOptionType::OverallQuality]->SetSelectedIndex(CustomIndex);
-		}
-		else
-		{
-			CreatedWidgets[EGraphicsOptionType::OverallQuality]->SetSelectedIndex(OverallLevel);
+			Row->SetSelectedIndex((VideoSettings->*Option.Get)());
 		}
 	}
-    if (CreatedWidgets.Contains(EGraphicsOptionType::ViewDistance))
-        CreatedWidgets[EGraphicsOptionType::ViewDistance]->SetSelectedIndex(VideoSettings->GetViewDistanceQuality());
 
-    if (CreatedWidgets.Contains(EGraphicsOptionType::AntiAliasing))
-        CreatedWidgets[EGraphicsOptionType::AntiAliasing]->SetSelectedIndex(VideoSettings->GetAntiAliasingQuality());
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::PostProcess))
-        CreatedWidgets[EGraphicsOptionType::PostProcess]->SetSelectedIndex(VideoSettings->GetPostProcessingQuality());
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Shadow))
-        CreatedWidgets[EGraphicsOptionType::Shadow]->SetSelectedIndex(VideoSettings->GetShadowQuality());
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::GlobalIllumination))
-        CreatedWidgets[EGraphicsOptionType::GlobalIllumination]->SetSelectedIndex(VideoSettings->GetGlobalIlluminationQuality());
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Reflections))
-        CreatedWidgets[EGraphicsOptionType::Reflections]->SetSelectedIndex(VideoSettings->GetReflectionQuality());
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Texture))
-        CreatedWidgets[EGraphicsOptionType::Texture]->SetSelectedIndex(VideoSettings->GetTextureQuality());
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Effects))
-        CreatedWidgets[EGraphicsOptionType::Effects]->SetSelectedIndex(VideoSettings->GetVisualEffectQuality());
-
-	if (CreatedWidgets.Contains(EGraphicsOptionType::Resolution))
+	if (UOptionCycleRowWidget* ResWidget = CreatedWidgets.FindRef(EGraphicsOptionType::Resolution))
 	{
-		UOptionCycleRowWidget* ResWidget = CreatedWidgets[EGraphicsOptionType::Resolution];
 		const FIntPoint CurrentRes = VideoSettings->GetScreenResolution();
 
 		// A window can be any size, and the engine stores the size of a resized window as the resolution.
@@ -146,34 +150,16 @@ void UVideoOptionPanel::RefreshUI()
 		ResWidget->SetSelectedIndex(TargetIdx != INDEX_NONE ? TargetIdx : 0);
 	}
 	
-	if (CreatedWidgets.Contains(EGraphicsOptionType::VSync))
+	if (UOptionCycleRowWidget* VSyncRow = CreatedWidgets.FindRef(EGraphicsOptionType::VSync))
 	{
-		const int32 VSyncIndex = VideoSettings->IsVSyncEnabled() ? 1 : 0;
-		CreatedWidgets[EGraphicsOptionType::VSync]->SetSelectedIndex(VSyncIndex);
+		VSyncRow->SetSelectedIndex(VideoSettings->IsVSyncEnabled() ? 1 : 0);
 	}
-	
-	if (CreatedWidgets.Contains(EGraphicsOptionType::WindowMode))
+
+	if (UOptionCycleRowWidget* WindowModeRow = CreatedWidgets.FindRef(EGraphicsOptionType::WindowMode))
 	{
-		const EWindowMode::Type CurrentMode = VideoSettings->GetFullscreenMode();
-		int32 WindowModeIndex;
-	
-		switch (CurrentMode)
-		{
-			case EWindowMode::Fullscreen:
-				WindowModeIndex = 0;
-				break;
-			case EWindowMode::WindowedFullscreen:
-				WindowModeIndex = 1;
-				break;
-			case EWindowMode::Windowed:
-				WindowModeIndex = 2;
-				break;
-			default:
-				WindowModeIndex = 1;
-				break;
-		}
-	
-		CreatedWidgets[EGraphicsOptionType::WindowMode]->SetSelectedIndex(WindowModeIndex);
+		// The row lists the modes in EWindowMode order
+		const int32 WindowModeIndex = VideoSettings->GetFullscreenMode();
+		WindowModeRow->SetSelectedIndex(WindowModeIndex);
 		OnWindowModeChanged(WindowModeIndex, ERotatorDirection::Right);
 	}
 }
@@ -189,70 +175,36 @@ void UVideoOptionPanel::ApplySettingsFromUI(bool bSaveToDisk)
 
     FGraphicsSettingData NewSettings;
 
-    if (CreatedWidgets.Contains(EGraphicsOptionType::OverallQuality))
-       NewSettings.OverallQuality = CreatedWidgets[EGraphicsOptionType::OverallQuality]->GetCurrentIndex();
-    
-    if (CreatedWidgets.Contains(EGraphicsOptionType::ViewDistance))
-       NewSettings.ViewDistance = CreatedWidgets[EGraphicsOptionType::ViewDistance]->GetCurrentIndex();
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::AntiAliasing))
-       NewSettings.AntiAliasing = CreatedWidgets[EGraphicsOptionType::AntiAliasing]->GetCurrentIndex();
-    
-    if (CreatedWidgets.Contains(EGraphicsOptionType::PostProcess))
-       NewSettings.PostProcess = CreatedWidgets[EGraphicsOptionType::PostProcess]->GetCurrentIndex();
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Shadow))
-       NewSettings.Shadow = CreatedWidgets[EGraphicsOptionType::Shadow]->GetCurrentIndex();
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::GlobalIllumination))
-       NewSettings.GlobalIllumination = CreatedWidgets[EGraphicsOptionType::GlobalIllumination]->GetCurrentIndex();
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Reflections))
-       NewSettings.Reflections = CreatedWidgets[EGraphicsOptionType::Reflections]->GetCurrentIndex();
-    
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Texture))
-       NewSettings.Texture = CreatedWidgets[EGraphicsOptionType::Texture]->GetCurrentIndex();
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Effects))
-       NewSettings.Effects = CreatedWidgets[EGraphicsOptionType::Effects]->GetCurrentIndex();
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Resolution))
-    {
-		FString ResString = CreatedWidgets[EGraphicsOptionType::Resolution]->GetOptions()[CreatedWidgets[EGraphicsOptionType::Resolution]->GetCurrentIndex()].ToString();
-		ResString = ResString.Replace(TEXT(" "), TEXT(""));
-
-		FString Left, Right;
-		if (ResString.Split(TEXT("x"), &Left, &Right))
-		{
-			NewSettings.Resolution = FIntPoint(FCString::Atoi(*Left), FCString::Atoi(*Right));
-		}
-    }
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::VSync))
-       NewSettings.bVSync = CreatedWidgets[EGraphicsOptionType::VSync]->GetCurrentIndex() == 1;
-	
-	if (CreatedWidgets.Contains(EGraphicsOptionType::WindowMode))
+	if (const UOptionCycleRowWidget* OverallRow = CreatedWidgets.FindRef(EGraphicsOptionType::OverallQuality))
 	{
-		const int32 WindowModeIdx = CreatedWidgets[EGraphicsOptionType::WindowMode]->GetCurrentIndex();
-    
-		EWindowMode::Type NewWindowMode;
-		switch (WindowModeIdx)
+		NewSettings.OverallQuality = OverallRow->GetCurrentIndex();
+	}
+
+	for (const FQualityOption& Option : QualityOptions)
+	{
+		if (const UOptionCycleRowWidget* Row = CreatedWidgets.FindRef(Option.Type))
 		{
-			case 0: 
-				NewWindowMode = EWindowMode::Fullscreen;
-				break;
-			case 1:
-				NewWindowMode = EWindowMode::WindowedFullscreen;
-				break;
-			case 2:
-				NewWindowMode = EWindowMode::Windowed;
-				break;
-			default:
-				NewWindowMode = EWindowMode::WindowedFullscreen;
-				break;
+			NewSettings.*Option.Field = Row->GetCurrentIndex();
 		}
-    
-		NewSettings.WindowMode = NewWindowMode;
+	}
+
+	if (const UOptionCycleRowWidget* ResRow = CreatedWidgets.FindRef(EGraphicsOptionType::Resolution))
+	{
+		const FIntPoint Resolution = GetSelectedResolution(*ResRow);
+		if (Resolution != FIntPoint::ZeroValue)
+		{
+			NewSettings.Resolution = Resolution;
+		}
+	}
+
+	if (const UOptionCycleRowWidget* VSyncRow = CreatedWidgets.FindRef(EGraphicsOptionType::VSync))
+	{
+		NewSettings.bVSync = VSyncRow->GetCurrentIndex() == 1;
+	}
+
+	if (const UOptionCycleRowWidget* WindowModeRow = CreatedWidgets.FindRef(EGraphicsOptionType::WindowMode))
+	{
+		NewSettings.WindowMode = EWindowMode::ConvertIntToWindowMode(WindowModeRow->GetCurrentIndex());
 	}
 
 	SaveManagerSubsystem->ApplyVideo(NewSettings, bSaveToDisk);
@@ -276,60 +228,35 @@ bool UVideoOptionPanel::IsDirty() const
     	return false;
     }
 
-    auto IsQualityDirty = [&](EGraphicsOptionType Type, int32 (UGameUserSettings::*GetFunc)() const) -> bool
-    {
-        if (CreatedWidgets.Contains(Type))
-        {
-            return CreatedWidgets[Type]->GetCurrentIndex() != (VideoSettings->*GetFunc)();
-        }
-        return false;
-    };
+	for (const FQualityOption& Option : QualityOptions)
+	{
+		const UOptionCycleRowWidget* Row = CreatedWidgets.FindRef(Option.Type);
+		if (Row && Row->GetCurrentIndex() != (VideoSettings->*Option.Get)()) return true;
+	}
 
-    if (IsQualityDirty(EGraphicsOptionType::ViewDistance, &UGameUserSettings::GetViewDistanceQuality)) return true;
-    if (IsQualityDirty(EGraphicsOptionType::AntiAliasing, &UGameUserSettings::GetAntiAliasingQuality)) return true;
-    if (IsQualityDirty(EGraphicsOptionType::PostProcess, &UGameUserSettings::GetPostProcessingQuality)) return true;
-    if (IsQualityDirty(EGraphicsOptionType::Shadow, &UGameUserSettings::GetShadowQuality)) return true;
-    if (IsQualityDirty(EGraphicsOptionType::GlobalIllumination, &UGameUserSettings::GetGlobalIlluminationQuality)) return true;
-    if (IsQualityDirty(EGraphicsOptionType::Reflections, &UGameUserSettings::GetReflectionQuality)) return true;
-    if (IsQualityDirty(EGraphicsOptionType::Texture, &UGameUserSettings::GetTextureQuality)) return true;
-    if (IsQualityDirty(EGraphicsOptionType::Effects, &UGameUserSettings::GetVisualEffectQuality)) return true;
+	if (const UOptionCycleRowWidget* VSyncRow = CreatedWidgets.FindRef(EGraphicsOptionType::VSync))
+	{
+		if ((VSyncRow->GetCurrentIndex() == 1) != VideoSettings->IsVSyncEnabled()) return true;
+	}
 
-    if (CreatedWidgets.Contains(EGraphicsOptionType::VSync))
-    {
-        bool bUI_VSync = CreatedWidgets[EGraphicsOptionType::VSync]->GetCurrentIndex() == 1;
-        if (bUI_VSync != VideoSettings->IsVSyncEnabled()) return true;
-    }
+	if (const UOptionCycleRowWidget* WindowModeRow = CreatedWidgets.FindRef(EGraphicsOptionType::WindowMode))
+	{
+		if (EWindowMode::ConvertIntToWindowMode(WindowModeRow->GetCurrentIndex()) != VideoSettings->GetFullscreenMode()) return true;
+	}
 
-    if (CreatedWidgets.Contains(EGraphicsOptionType::WindowMode))
-    {
-        const int32 UI_WindowModeIdx = CreatedWidgets[EGraphicsOptionType::WindowMode]->GetCurrentIndex();
-        EWindowMode::Type UI_Mode = (UI_WindowModeIdx == 0) ? EWindowMode::Fullscreen : 
-                                    (UI_WindowModeIdx == 1) ? EWindowMode::WindowedFullscreen : 
-                                    EWindowMode::Windowed;
+	if (const UOptionCycleRowWidget* ResRow = CreatedWidgets.FindRef(EGraphicsOptionType::Resolution))
+	{
+		const FIntPoint Resolution = GetSelectedResolution(*ResRow);
+		if (Resolution != FIntPoint::ZeroValue && Resolution != VideoSettings->GetScreenResolution()) return true;
+	}
 
-        if (UI_Mode != VideoSettings->GetFullscreenMode()) return true;
-    }
-
-    if (CreatedWidgets.Contains(EGraphicsOptionType::Resolution))
-    {
-        FString ResString = CreatedWidgets[EGraphicsOptionType::Resolution]->GetOptions()[CreatedWidgets[EGraphicsOptionType::Resolution]->GetCurrentIndex()].ToString();
-        ResString = ResString.Replace(TEXT(" "), TEXT(""));
-
-        FString Left, Right;
-        if (ResString.Split(TEXT("x"), &Left, &Right))
-        {
-            FIntPoint UI_Res(FCString::Atoi(*Left), FCString::Atoi(*Right));
-            if (UI_Res != VideoSettings->GetScreenResolution()) return true;
-        }
-    }
-
-    return false;
+	return false;
 }
 
 void UVideoOptionPanel::BuildOptions()
 {
 	if (!GraphicsOptionsDataTable || !OptionCycleWidgetClass || !VB_OptionContainer) return;
-	
+
 	if (UGameUserSettings* VideoSettings = GEngine->GetGameUserSettings())
 	{
 		VideoSettings->LoadSettings();
@@ -354,34 +281,10 @@ void UVideoOptionPanel::BuildOptions()
 			if (Row->OptionType == EGraphicsOptionType::Resolution)
 			{
 				TArray<FIntPoint> SupportedResolutions;
-
 				if (UKismetSystemLibrary::GetSupportedFullscreenResolutions(SupportedResolutions))
 				{
-					TArray<FText> ValidLabels;
-					for (const FText& Label : Labels)
-					{
-						FString LabelStr = Label.ToString();
-						FString Left, Right;
-
-						if (LabelStr.Split(TEXT("x"), &Left, &Right))
-						{
-							const int32 Width = FCString::Atoi(*Left);
-							const int32 Height = FCString::Atoi(*Right);
-							FIntPoint TargetRes(Width, Height);
-
-							if (SupportedResolutions.Contains(TargetRes))
-							{
-								ValidLabels.Add(Label);
-							}
-						}
-					}
-        
-					Labels = ValidLabels;
+					Labels.RemoveAll([&SupportedResolutions](const FText& Label) { return !SupportedResolutions.Contains(ParseResolutionLabel(Label)); });
 				}
-			}
-			
-			if (Row->OptionType == EGraphicsOptionType::Resolution)
-			{
 				BaseResolutionOptions = Labels;
 			}
 
@@ -413,34 +316,27 @@ void UVideoOptionPanel::OnOverallQualityChanged(const int32 Value, ERotatorDirec
 	const int32 CustomIndex = CreatedWidgets[EGraphicsOptionType::OverallQuality]->GetOptions().Num() - 1;
 	if (Value == CustomIndex) return;
 
-	for (const auto& Elem : CreatedWidgets)
+	for (const FQualityOption& Option : QualityOptions)
 	{
-		if (Elem.Key != EGraphicsOptionType::OverallQuality && 
-			Elem.Key != EGraphicsOptionType::Resolution && 
-			Elem.Key != EGraphicsOptionType::VSync &&
-			Elem.Key != EGraphicsOptionType::WindowMode)
+		if (UOptionCycleRowWidget* Row = CreatedWidgets.FindRef(Option.Type))
 		{
-			Elem.Value->SetSelectedIndex(Value);
+			Row->SetSelectedIndex(Value);
 		}
 	}
 }
 
 void UVideoOptionPanel::OnSubOptionChanged(int32 Value, ERotatorDirection RotatorDir)
 {
-	if (CreatedWidgets.Contains(EGraphicsOptionType::OverallQuality))
+	if (UOptionCycleRowWidget* OverallRow = CreatedWidgets.FindRef(EGraphicsOptionType::OverallQuality))
 	{
-		const int32 CustomIndex = CreatedWidgets[EGraphicsOptionType::OverallQuality]->GetOptions().Num() - 1;
-		CreatedWidgets[EGraphicsOptionType::OverallQuality]->SetSelectedIndex(CustomIndex);
+		OverallRow->SetSelectedIndex(OverallRow->GetOptions().Num() - 1);
 	}
 }
 
 void UVideoOptionPanel::OnWindowModeChanged(const int32 Value, ERotatorDirection RotatorDir)
 {
-	if (CreatedWidgets.Contains(EGraphicsOptionType::Resolution))
+	if (UOptionCycleRowWidget* ResWidget = CreatedWidgets.FindRef(EGraphicsOptionType::Resolution))
 	{
-		const bool bIsWindowed = (Value == 2);
-        
-		UOptionCycleRowWidget* ResWidget = CreatedWidgets[EGraphicsOptionType::Resolution];
-		ResWidget->SetInteractionEnabled(bIsWindowed);
+		ResWidget->SetInteractionEnabled(EWindowMode::ConvertIntToWindowMode(Value) == EWindowMode::Windowed);
 	}
 }
