@@ -94,6 +94,7 @@ private:
 public:
 	
 	// ~ Begin UUserWidget Interface
+	virtual void NativeOnInitialized() override;
 	virtual void NativePreConstruct() override;
 	// ~ End UUserWidget Interface
 	

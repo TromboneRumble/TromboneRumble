@@ -39,12 +39,23 @@ UWidget* UVideoOptionPanel::GetFirstFocusRow() const
 	return nullptr;
 }
 
+void UVideoOptionPanel::NativeOnInitialized()
+{
+	Super::NativeOnInitialized();
+	
+	BuildOptions();
+}
+
 void UVideoOptionPanel::NativePreConstruct()
 {
 	Super::NativePreConstruct();
 	
-	BuildOptions();
-	RefreshUI();
+	// At runtime UOptionPanelBase::NativeConstruct calls RefreshUI
+	if (IsDesignTime())
+	{
+		BuildOptions();
+		RefreshUI();
+	}
 }
 
 void UVideoOptionPanel::RefreshUI()
