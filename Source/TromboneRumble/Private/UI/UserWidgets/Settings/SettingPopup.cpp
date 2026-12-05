@@ -108,6 +108,11 @@ void USettingPopup::NativeOnInitialized()
 			Panel->OnSettingsChanged.AddUObject(this, &ThisClass::UpdateRevertButton);
 		}
 	}
+	
+	if (CAS_Settings)
+	{
+		CAS_Settings->OnActiveWidgetIndexChanged.AddUObject(this, &ThisClass::HandleActivePanelChanged);
+	}
 }
 
 void USettingPopup::NativeOnActivated()
@@ -148,12 +153,6 @@ void USettingPopup::NativeOnDeactivated()
 void USettingPopup::NativeConstruct()
 {
 	Super::NativeConstruct();
-	
-	if (CAS_Settings)
-	{
-		CAS_Settings->OnActiveWidgetIndexChanged.RemoveAll(this);
-		CAS_Settings->OnActiveWidgetIndexChanged.AddUObject(this, &ThisClass::HandleActivePanelChanged);
-	}
 	
 	if (CategoryButtonGroup)
 	{
