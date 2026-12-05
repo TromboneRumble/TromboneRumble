@@ -15,18 +15,14 @@ void UOptionPanelBase::NativeConstruct()
 	
 	SaveManagerSubsystem = GetGameInstance()->GetSubsystem<USaveManagerSubsystem>();
 	
-	if (bRefreshUIOnConstruct)
-	{
-		RefreshUI();
-	}
+	// Runs on every popup open
+	RefreshUI();
 }
 
 void UOptionPanelBase::NativeDestruct()
 {
-	if (bRestoreSavedSettingsOnDestruct)
-	{
-		ApplySettingsFromSavedData();
-	}
+	// Undo live changes that were not applied
+	ApplySettingsFromSavedData();
 	
 	Super::NativeDestruct();
 }

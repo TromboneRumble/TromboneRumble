@@ -17,14 +17,6 @@ class TROMBONERUMBLE_API UOptionPanelBase : public UCommonActivatableWidget
 	
 public:
 	
-	/** Refresh the UI from the current settings on construct, which runs on every popup open */
-	UPROPERTY(EditAnywhere, Category = "Options")
-	bool bRefreshUIOnConstruct = true;
-	
-	/** Reapply the saved settings on destruct, which runs on every popup close. Panels that apply changes live need it */
-	UPROPERTY(EditAnywhere, Category = "Options")
-	bool bRestoreSavedSettingsOnDestruct = true;
-	
 	/** Broadcast when the user changes a value that IsDirty compares */
 	FSimpleMulticastDelegate OnSettingsChanged;
 	
